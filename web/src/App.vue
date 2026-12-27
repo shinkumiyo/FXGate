@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {english,t,currency} from './language'
 import {ref,provide,computed,onMounted,onBeforeUnmount,nextTick} from 'vue'
-import {ArrowRightLeft,ChevronDown,Timer,ChartNoAxesCombined,Volume2,VolumeX,SlidersHorizontal,X,Search,Check,Info,ArrowUpRight,ArrowDownRight,Plus,Minus,RefreshCw,AlertTriangle} from 'lucide-vue-next'
+import {ArrowRightLeft,ArrowUp,ArrowDown,ArrowUpToLine,ChevronDown,Timer,ChartNoAxesCombined,Volume2,VolumeX,SlidersHorizontal,X,Search,Check,Info,ArrowUpRight,ArrowDownRight,Plus,Minus,RefreshCw,AlertTriangle} from 'lucide-vue-next'
 import {sound,toggle,dispose,audioError,initAudio} from './mechanics'
 import D from 'decimal.js'
 import {busy,offline,due,quoteStatus,serverNow,name,full,fmt,price,series,schedule,board,days,codes,refresh,read,save,failed,provider,activeProviders,providerNames,providerTags,urls,polling,checked,timestamp,localTime,rate,type Provider} from './rates'
@@ -110,8 +110,37 @@ const list=computed(()=>tracked.value.map(c=>{
  return {c,p,change,changeFromEcb,spark:sparkline(a.value,c,!!p,change,changeFromEcb),amount:p?fmt(quantity.value.mul(p.rate)):'—'}
 }))
 const query=ref(''),modal=ref(''),dialog=ref<HTMLDialogElement>(),search=ref<HTMLInputElement>()
-const filtered=computed(()=>codes.value.filter(c=>(c+' '+name(c)+' '+full(c)).toLowerCase().includes(query.value.trim().toLowerCase())))
+const pickerCodes=computed(()=>{
+ const fav=prefs.value.filter(c=>codes.value.includes(c))
+ const rest=codes.value.filter(c=>!fav.includes(c))
+ return [...fav,...rest]
+})
+const filtered=computed(()=>{
+ const q=query.value.trim().toLowerCase()
+ return pickerCodes.value.filter(c=>!q||(c+' '+name(c)+' '+full(c)).toLowerCase().includes(q))
+})
+const selectedFiltered=computed(()=>filtered.value.filter(c=>prefs.value.includes(c)))
+const availableFiltered=computed(()=>filtered.value.filter(c=>!prefs.value.includes(c)))
 const managing=computed(()=>modal.value==='编辑自选')
+function movePref(c:string, delta:number){
+ const idx=prefs.value.indexOf(c)
+ const next=idx+delta
+ if(idx<0||next<0||next>=prefs.value.length)return
+ const copy=[...prefs.value]
+ ;[copy[idx],copy[next]]=[copy[next],copy[idx]]
+ prefs.value=copy
+ save('watch-v4',copy.join(','))
+}
+function pinPref(c:string){
+ if(!prefs.value.includes(c))return
+ const copy=[c,...prefs.value.filter(x=>x!==c)]
+ prefs.value=copy
+ save('watch-v4',copy.join(','))
+}
+function resetWatchlist(){
+ prefs.value=[...defaults]
+ save('watch-v4',defaults.join(','))
+}
 async function show(s:string){
  if(s==='汇率走势'){chartA.value=a.value;chartB.value=b.value}
  modal.value=s;query.value=''
@@ -307,7 +336,7 @@ onBeforeUnmount(()=>{clearInterval(poll);clearTimeout(noteTimer);document.remove
 <div class="inside">
 <div class="paneltitle"><h2>{{t(modal)}}</h2><button class="close" :aria-label="t('关闭')" @click="dialog?.close()"><X :size="21"/></button></div>
 <Monitor v-if="modal==='数据质量'"/>
-<template v-else-if="modal==='汇率走势'"><p class="muted">{{chartA}} / {{chartB}} · {{trendData.note||chosen.title}}</p><Trend :points="trendData.points" :a="chartA" :b="chartB" :codes="codes" @update:a="pickChartA" @update:b="pickChartB" @swap="swapChart"/></template>
+<template v-else-if="modal==='汇率走势'"><p class="muted">{{chartA}} / {{chartB}} · {{trendData.note||chosen.title}}</p><Trend :points="trendData.points" :a="chartA" :b="chartB" :codes="pickerCodes" @update:a="pickChartA" @update:b="pickChartB" @swap="swapChart"/></template>
 <template v-else-if="modal==='数据来源'">
 <p class="muted">{{t('选择当前牌面的汇率')}} · {{a}} / {{b}}　<button class="auditLink" @click="modal='数据质量'">{{t('数据质量')}} ↗</button></p>
 <div class="sourcelist" v-for="s in sources" :key="s.key">
@@ -327,13 +356,43 @@ onBeforeUnmount(()=>{clearInterval(poll);clearTimeout(noteTimer);document.remove
 </template>
 <template v-else>
 <label class="search"><Search :size="18"/><input ref="search" :placeholder="t('搜索币种代码或名称')" v-model="query" @keydown.enter="if(filtered.length)choose(filtered[0]);"></label>
-<p class="muted" v-if="managing">{{t('点选添加或移除，原币自动隐藏。已选')}} {{prefs.length}}</p>
+<template v-if="managing">
+<div class="watchMeta">
+<p class="muted">{{t('点选添加或移除，原币自动隐藏。已选')}} {{prefs.length}}</p>
+<button type="button" class="auditLink" @click="resetWatchlist">{{t('恢复默认')}}</button>
+</div>
+<div class="options">
+<template v-if="selectedFiltered.length">
+<div class="optHead">{{t('已选顺序')}}</div>
+<div class="prefRow" v-for="c in selectedFiltered" :key="'s-'+c">
+<span class="prefInfo"><Flag :code="c"/><b>{{c}}</b> <span>{{currency(c)}}</span></span>
+<span class="prefActs">
+<template v-if="!query.trim()">
+<button type="button" :disabled="prefs.indexOf(c)===0" :title="t('置顶')" :aria-label="c+' '+t('置顶')" @click="pinPref(c)"><ArrowUpToLine :size="15"/></button>
+<button type="button" :disabled="prefs.indexOf(c)===0" :title="t('上移')" :aria-label="c+' '+t('上移')" @click="movePref(c,-1)"><ArrowUp :size="15"/></button>
+<button type="button" :disabled="prefs.indexOf(c)===prefs.length-1" :title="t('下移')" :aria-label="c+' '+t('下移')" @click="movePref(c,1)"><ArrowDown :size="15"/></button>
+</template>
+<button type="button" class="prefDel" :title="t('移除')" :aria-label="c+' '+t('移除')" @click="choose(c)"><Minus :size="16"/></button>
+</span>
+</div>
+</template>
+<template v-if="availableFiltered.length">
+<div class="optHead">{{t('可添加')}}</div>
+<button type="button" v-for="c in availableFiltered" :key="'a-'+c" @click="choose(c)">
+<Flag :code="c"/><b>{{c}}</b> {{currency(c)}}
+<Plus :size="17"/>
+</button>
+</template>
+<p v-if="!filtered.length">{{t('没有匹配的币种')}}</p>
+</div>
+<button class="primary" @click="dialog?.close()">{{t('完成')}}</button>
+</template>
+<template v-else>
 <div class="options"><button v-for="c in filtered" :key="c" @click="choose(c)">
 <Flag :code="c"/><b>{{c}}</b> {{currency(c)}}
-<template v-if="managing"><Minus v-if="prefs.includes(c)" :size="17"/><Plus v-else :size="17"/></template>
-<Check v-else-if="(modal==='选择原币'?a:b)===c" :size="18"/>
+<Check v-if="(modal==='选择原币'?a:b)===c" :size="18"/>
 </button><p v-if="!filtered.length">{{t('没有匹配的币种')}}</p></div>
-<button class="primary" v-if="managing" @click="dialog?.close()">{{t('完成')}}</button>
+</template>
 </template>
 </div>
 </dialog>
