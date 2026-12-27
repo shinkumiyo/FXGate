@@ -1,0 +1,26 @@
+# Local secrets & runtime state
+*.env
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Build outputs & dependencies
+web/node_modules/
+web/dist/
+fxgate
+fxgate.exe
+*.tar.gz
+*.zip
+SHA256SUMS
+.DS_Store
+Thumbs.db
+*.env.*
+*.sqlite*
+*.db-journal
+*.pem
+*.key
+*.pfx
+*.csv

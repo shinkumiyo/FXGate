@@ -1,0 +1,3034 @@
+{
+    "terms": {
+        "url": "https://www.bankofcanada.ca/terms/"
+    },
+    "seriesDetail": {
+        "FXAUDCAD": {
+            "label": "AUD/CAD",
+            "description": "Daily average exchange rate of the Australian dollar in Canadian dollars.",
+            "dimension": {
+                "key": "d",
+                "name": "Date"
+            },
+            "dateFormat": "daily",
+            "metadata": {
+                "unit": "Canadian dollars per Australian dollar",
+                "frequency": "Business daily"
+            }
+        },
+        "FXCHFCAD": {
+            "label": "CHF/CAD",
+            "description": "Daily average exchange rate of the Swiss franc in Canadian dollars.",
+            "dimension": {
+                "key": "d",
+                "name": "Date"
+            },
+            "dateFormat": "daily",
+            "metadata": {
+                "unit": "Canadian dollars per Swiss franc",
+                "frequency": "Business daily"
+            }
+        },
+        "FXCNYCAD": {
+            "label": "CNY/CAD",
+            "description": "Daily average exchange rate of the Chinese renminbi in Canadian dollars.",
+            "dimension": {
+                "key": "d",
+                "name": "Date"
+            },
+            "dateFormat": "daily",
+            "metadata": {
+                "unit": "Canadian dollars per Chinese renminbi",
+                "frequency": "Business daily"
+            }
+        },
+        "FXEURCAD": {
+            "label": "EUR/CAD",
+            "description": "Daily average exchange rate of the euro in Canadian dollars.",
+            "dimension": {
+                "key": "d",
+                "name": "Date"
+            },
+            "dateFormat": "daily",
+            "metadata": {
+                "unit": "Canadian dollars per euro",
+                "frequency": "Business daily"
+            }
+        },
+        "FXGBPCAD": {
+            "label": "GBP/CAD",
+            "description": "Daily average exchange rate of the UK pound sterling in Canadian dollars.",
+            "dimension": {
+                "key": "d",
+                "name": "Date"
+            },
+            "dateFormat": "daily",
+            "metadata": {
+                "unit": "Canadian dollars per UK pound sterling",
+                "frequency": "Business daily"
+            }
+        },
+        "FXHKDCAD": {
+            "label": "HKD/CAD",
+            "description": "Daily average exchange rate of the Hong Kong dollar in Canadian dollars.",
+            "dimension": {
+                "key": "d",
+                "name": "Date"
+            },
+            "dateFormat": "daily",
+            "metadata": {
+                "unit": "Canadian dollars per Hong Kong dollar",
+                "frequency": "Business daily"
+            }
+        },
+        "FXJPYCAD": {
+            "label": "JPY/CAD",
+            "description": "Daily average exchange rate of the Japanese yen in Canadian dollars.",
+            "dimension": {
+                "key": "d",
+                "name": "Date"
+            },
+            "dateFormat": "daily",
+            "metadata": {
+                "unit": "Canadian dollars per Japanese yen",
+                "frequency": "Business daily"
+            }
+        },
+        "FXKRWCAD": {
+            "label": "KRW/CAD",
+            "description": "Daily average exchange rate of the South Korean won in Canadian dollars.",
+            "dimension": {
+                "key": "d",
+                "name": "Date"
+            },
+            "dateFormat": "daily",
+            "metadata": {
+                "unit": "Canadian dollars per South Korean won",
+                "frequency": "Business daily"
+            }
+        },
+        "FXNZDCAD": {
+            "label": "NZD/CAD",
+            "description": "Daily average exchange rate of the New Zealand dollar in Canadian dollars.",
+            "dimension": {
+                "key": "d",
+                "name": "Date"
+            },
+            "dateFormat": "daily",
+            "metadata": {
+                "unit": "Canadian dollars per New Zealand dollar",
+                "frequency": "Business daily"
+            }
+        },
+        "FXSGDCAD": {
+            "label": "SGD/CAD",
+            "description": "Daily average exchange rate of the Singapore dollar in Canadian dollars.",
+            "dimension": {
+                "key": "d",
+                "name": "Date"
+            },
+            "dateFormat": "daily",
+            "metadata": {
+                "unit": "Canadian dollars per Singapore dollar",
+                "frequency": "Business daily"
+            }
+        },
+        "FXTHBCAD": {
+            "label": "THB/CAD",
+            "description": "Daily average exchange rate of the Thai baht in Canadian dollars.",
+            "dimension": {
+                "key": "d",
+                "name": "Date"
+            },
+            "dateFormat": "daily",
+            "metadata": {
+                "unit": "Canadian dollars per Thai baht",
+                "frequency": "Business daily"
+            }
+        },
+        "FXTWDCAD": {
+            "label": "TWD/CAD",
+            "description": "Daily average exchange rate of the Taiwanese dollar in Canadian dollars.",
+            "dimension": {
+                "key": "d",
+                "name": "Date"
+            },
+            "dateFormat": "daily",
+            "metadata": {
+                "unit": "Canadian dollars per Taiwanese dollar",
+                "frequency": "Business daily"
+            }
+        },
+        "FXUSDCAD": {
+            "label": "USD/CAD",
+            "description": "Daily average exchange rate of the US dollar in Canadian dollars.",
+            "dimension": {
+                "key": "d",
+                "name": "Date"
+            },
+            "dateFormat": "daily",
+            "metadata": {
+                "unit": "Canadian dollars per US dollar",
+                "frequency": "Business daily"
+            }
+        }
+    },
+    "observations": [
+        {
+            "d": "2026-09-17",
+            "FXAUDCAD": {
+                "v": "0.9951"
+            },
+            "FXCNYCAD": {
+                "v": "0.2085"
+            },
+            "FXEURCAD": {
+                "v": "1.6060"
+            },
+            "FXHKDCAD": {
+                "v": "0.1783"
+            },
+            "FXJPYCAD": {
+                "v": "0.008980"
+            },
+            "FXNZDCAD": {
+                "v": "0.8022"
+            },
+            "FXSGDCAD": {
+                "v": "1.0967"
+            },
+            "FXKRWCAD": {
+                "v": "0.001013"
+            },
+            "FXCHFCAD": {
+                "v": "1.6969"
+            },
+            "FXTWDCAD": {
+                "v": "0.04388"
+            },
+            "FXTHBCAD": {
+                "v": "0.04204"
+            },
+            "FXGBPCAD": {
+                "v": "1.8687"
+            },
+            "FXUSDCAD": {
+                "v": "1.3988"
+            }
+        },
+        {
+            "d": "2026-09-18",
+            "FXAUDCAD": {
+                "v": "0.9966"
+            },
+            "FXCNYCAD": {
+                "v": "0.2091"
+            },
+            "FXEURCAD": {
+                "v": "1.6063"
+            },
+            "FXHKDCAD": {
+                "v": "0.1785"
+            },
+            "FXJPYCAD": {
+                "v": "0.008910"
+            },
+            "FXNZDCAD": {
+                "v": "0.8003"
+            },
+            "FXSGDCAD": {
+                "v": "1.0964"
+            },
+            "FXKRWCAD": {
+                "v": "0.001009"
+            },
+            "FXCHFCAD": {
+                "v": "1.7002"
+            },
+            "FXTWDCAD": {
+                "v": "0.04403"
+            },
+            "FXTHBCAD": {
+                "v": "0.04200"
+            },
+            "FXGBPCAD": {
+                "v": "1.8721"
+            },
+            "FXUSDCAD": {
+                "v": "1.4002"
+            }
+        },
+        {
+            "d": "2026-09-21",
+            "FXAUDCAD": {
+                "v": "0.9992"
+            },
+            "FXCNYCAD": {
+                "v": "0.2094"
+            },
+            "FXEURCAD": {
+                "v": "1.6086"
+            },
+            "FXHKDCAD": {
+                "v": "0.1787"
+            },
+            "FXJPYCAD": {
+                "v": "0.008910"
+            },
+            "FXNZDCAD": {
+                "v": "0.8023"
+            },
+            "FXSGDCAD": {
+                "v": "1.0989"
+            },
+            "FXKRWCAD": {
+                "v": "0.001020"
+            },
+            "FXCHFCAD": {
+                "v": "1.7071"
+            },
+            "FXTWDCAD": {
+                "v": "0.04419"
+            },
+            "FXTHBCAD": {
+                "v": "0.04216"
+            },
+            "FXGBPCAD": {
+                "v": "1.8755"
+            },
+            "FXUSDCAD": {
+                "v": "1.4021"
+            }
+        },
+        {
+            "d": "2026-09-22",
+            "FXAUDCAD": {
+                "v": "0.9997"
+            },
+            "FXCNYCAD": {
+                "v": "0.2099"
+            },
+            "FXEURCAD": {
+                "v": "1.6096"
+            },
+            "FXHKDCAD": {
+                "v": "0.1793"
+            },
+            "FXJPYCAD": {
+                "v": "0.008940"
+            },
+            "FXNZDCAD": {
+                "v": "0.8050"
+            },
+            "FXSGDCAD": {
+                "v": "1.1026"
+            },
+            "FXKRWCAD": {
+                "v": "0.001036"
+            },
+            "FXCHFCAD": {
+                "v": "1.7133"
+            },
+            "FXTWDCAD": {
+                "v": "0.04439"
+            },
+            "FXTHBCAD": {
+                "v": "0.04242"
+            },
+            "FXGBPCAD": {
+                "v": "1.8765"
+            },
+            "FXUSDCAD": {
+                "v": "1.4064"
+            }
+        },
+        {
+            "d": "2026-09-23",
+            "FXAUDCAD": {
+                "v": "0.9929"
+            },
+            "FXCNYCAD": {
+                "v": "0.2101"
+            },
+            "FXEURCAD": {
+                "v": "1.6059"
+            },
+            "FXHKDCAD": {
+                "v": "0.1797"
+            },
+            "FXJPYCAD": {
+                "v": "0.008910"
+            },
+            "FXNZDCAD": {
+                "v": "0.8001"
+            },
+            "FXSGDCAD": {
+                "v": "1.1014"
+            },
+            "FXKRWCAD": {
+                "v": "0.001031"
+            },
+            "FXCHFCAD": {
+                "v": "1.7098"
+            },
+            "FXTWDCAD": {
+                "v": "0.04437"
+            },
+            "FXTHBCAD": {
+                "v": "0.04220"
+            },
+            "FXGBPCAD": {
+                "v": "1.8683"
+            },
+            "FXUSDCAD": {
+                "v": "1.4096"
+            }
+        },
+        {
+            "d": "2026-09-24",
+            "FXAUDCAD": {
+                "v": "0.9923"
+            },
+            "FXCNYCAD": {
+                "v": "0.2106"
+            },
+            "FXEURCAD": {
+                "v": "1.6076"
+            },
+            "FXHKDCAD": {
+                "v": "0.1802"
+            },
+            "FXJPYCAD": {
+                "v": "0.008900"
+            },
+            "FXNZDCAD": {
+                "v": "0.8004"
+            },
+            "FXSGDCAD": {
+                "v": "1.1044"
+            },
+            "FXKRWCAD": {
+                "v": "0.001033"
+            },
+            "FXCHFCAD": {
+                "v": "1.7068"
+            },
+            "FXTWDCAD": {
+                "v": "0.04443"
+            },
+            "FXTHBCAD": {
+                "v": "0.04223"
+            },
+            "FXGBPCAD": {
+                "v": "1.8688"
+            },
+            "FXUSDCAD": {
+                "v": "1.4136"
+            }
+        },
+        {
+            "d": "2026-09-25",
+            "FXAUDCAD": {
+                "v": "0.9940"
+            },
+            "FXCNYCAD": {
+                "v": "0.2107"
+            },
+            "FXEURCAD": {
+                "v": "1.6122"
+            },
+            "FXHKDCAD": {
+                "v": "0.1803"
+            },
+            "FXJPYCAD": {
+                "v": "0.008990"
+            },
+            "FXNZDCAD": {
+                "v": "0.8013"
+            },
+            "FXSGDCAD": {
+                "v": "1.1074"
+            },
+            "FXKRWCAD": {
+                "v": "0.001043"
+            },
+            "FXCHFCAD": {
+                "v": "1.7072"
+            },
+            "FXTWDCAD": {
+                "v": "0.04454"
+            },
+            "FXTHBCAD": {
+                "v": "0.04237"
+            },
+            "FXGBPCAD": {
+                "v": "1.8740"
+            },
+            "FXUSDCAD": {
+                "v": "1.4145"
+            }
+        },
+        {
+            "d": "2026-09-28",
+            "FXAUDCAD": {
+                "v": "0.9950"
+            },
+            "FXCNYCAD": {
+                "v": "0.2111"
+            },
+            "FXEURCAD": {
+                "v": "1.6109"
+            },
+            "FXHKDCAD": {
+                "v": "0.1806"
+            },
+            "FXJPYCAD": {
+                "v": "0.009010"
+            },
+            "FXNZDCAD": {
+                "v": "0.8033"
+            },
+            "FXSGDCAD": {
+                "v": "1.1088"
+            },
+            "FXKRWCAD": {
+                "v": "0.001042"
+            },
+            "FXCHFCAD": {
+                "v": "1.7032"
+            },
+            "FXTWDCAD": {
+                "v": "0.04457"
+            },
+            "FXTHBCAD": {
+                "v": "0.04217"
+            },
+            "FXGBPCAD": {
+                "v": "1.8787"
+            },
+            "FXUSDCAD": {
+                "v": "1.4168"
+            }
+        },
+        {
+            "d": "2026-09-29",
+            "FXAUDCAD": {
+                "v": "0.9908"
+            },
+            "FXCNYCAD": {
+                "v": "0.2117"
+            },
+            "FXEURCAD": {
+                "v": "1.6084"
+            },
+            "FXHKDCAD": {
+                "v": "0.1808"
+            },
+            "FXJPYCAD": {
+                "v": "0.009010"
+            },
+            "FXNZDCAD": {
+                "v": "0.8001"
+            },
+            "FXSGDCAD": {
+                "v": "1.1099"
+            },
+            "FXKRWCAD": {
+                "v": "0.001047"
+            },
+            "FXCHFCAD": {
+                "v": "1.7006"
+            },
+            "FXTWDCAD": {
+                "v": "0.04457"
+            },
+            "FXTHBCAD": {
+                "v": "0.04226"
+            },
+            "FXGBPCAD": {
+                "v": "1.8758"
+            },
+            "FXUSDCAD": {
+                "v": "1.4188"
+            }
+        },
+        {
+            "d": "2026-10-01",
+            "FXAUDCAD": {
+                "v": "0.9870"
+            },
+            "FXCNYCAD": {
+                "v": "0.2124"
+            },
+            "FXEURCAD": {
+                "v": "1.6030"
+            },
+            "FXHKDCAD": {
+                "v": "0.1815"
+            },
+            "FXJPYCAD": {
+                "v": "0.009020"
+            },
+            "FXNZDCAD": {
+                "v": "0.7985"
+            },
+            "FXSGDCAD": {
+                "v": "1.1120"
+            },
+            "FXKRWCAD": {
+                "v": "0.001046"
+            },
+            "FXCHFCAD": {
+                "v": "1.7110"
+            },
+            "FXTWDCAD": {
+                "v": "0.04461"
+            },
+            "FXTHBCAD": {
+                "v": "0.04230"
+            },
+            "FXGBPCAD": {
+                "v": "1.8810"
+            },
+            "FXUSDCAD": {
+                "v": "1.4243"
+            }
+        },
+        {
+            "d": "2026-10-02",
+            "FXAUDCAD": {
+                "v": "0.9910"
+            },
+            "FXCNYCAD": {
+                "v": "0.2125"
+            },
+            "FXEURCAD": {
+                "v": "1.6037"
+            },
+            "FXHKDCAD": {
+                "v": "0.1816"
+            },
+            "FXJPYCAD": {
+                "v": "0.009030"
+            },
+            "FXNZDCAD": {
+                "v": "0.8001"
+            },
+            "FXSGDCAD": {
+                "v": "1.1140"
+            },
+            "FXKRWCAD": {
+                "v": "0.001059"
+            },
+            "FXCHFCAD": {
+                "v": "1.7197"
+            },
+            "FXTWDCAD": {
+                "v": "0.04475"
+            },
+            "FXTHBCAD": {
+                "v": "0.04246"
+            },
+            "FXGBPCAD": {
+                "v": "1.8853"
+            },
+            "FXUSDCAD": {
+                "v": "1.4246"
+            }
+        },
+        {
+            "d": "2026-10-05",
+            "FXAUDCAD": {
+                "v": "0.9928"
+            },
+            "FXCNYCAD": {
+                "v": "0.2126"
+            },
+            "FXEURCAD": {
+                "v": "1.5974"
+            },
+            "FXHKDCAD": {
+                "v": "0.1817"
+            },
+            "FXJPYCAD": {
+                "v": "0.009020"
+            },
+            "FXNZDCAD": {
+                "v": "0.7971"
+            },
+            "FXSGDCAD": {
+                "v": "1.1136"
+            },
+            "FXKRWCAD": {
+                "v": "0.001062"
+            },
+            "FXCHFCAD": {
+                "v": "1.7146"
+            },
+            "FXTWDCAD": {
+                "v": "0.04491"
+            },
+            "FXTHBCAD": {
+                "v": "0.04231"
+            },
+            "FXGBPCAD": {
+                "v": "1.8836"
+            },
+            "FXUSDCAD": {
+                "v": "1.4254"
+            }
+        },
+        {
+            "d": "2026-10-06",
+            "FXAUDCAD": {
+                "v": "0.9934"
+            },
+            "FXCNYCAD": {
+                "v": "0.2122"
+            },
+            "FXEURCAD": {
+                "v": "1.6017"
+            },
+            "FXHKDCAD": {
+                "v": "0.1813"
+            },
+            "FXJPYCAD": {
+                "v": "0.009000"
+            },
+            "FXNZDCAD": {
+                "v": "0.7998"
+            },
+            "FXSGDCAD": {
+                "v": "1.1136"
+            },
+            "FXKRWCAD": {
+                "v": "0.001063"
+            },
+            "FXCHFCAD": {
+                "v": "1.7114"
+            },
+            "FXTWDCAD": {
+                "v": "0.04475"
+            },
+            "FXTHBCAD": {
+                "v": "0.04232"
+            },
+            "FXGBPCAD": {
+                "v": "1.8884"
+            },
+            "FXUSDCAD": {
+                "v": "1.4226"
+            }
+        },
+        {
+            "d": "2026-10-07",
+            "FXAUDCAD": {
+                "v": "0.9923"
+            },
+            "FXCNYCAD": {
+                "v": "0.2126"
+            },
+            "FXEURCAD": {
+                "v": "1.5953"
+            },
+            "FXHKDCAD": {
+                "v": "0.1817"
+            },
+            "FXJPYCAD": {
+                "v": "0.009020"
+            },
+            "FXNZDCAD": {
+                "v": "0.7980"
+            },
+            "FXSGDCAD": {
+                "v": "1.1140"
+            },
+            "FXKRWCAD": {
+                "v": "0.001065"
+            },
+            "FXCHFCAD": {
+                "v": "1.7112"
+            },
+            "FXTWDCAD": {
+                "v": "0.04475"
+            },
+            "FXTHBCAD": {
+                "v": "0.04234"
+            },
+            "FXGBPCAD": {
+                "v": "1.8834"
+            },
+            "FXUSDCAD": {
+                "v": "1.4257"
+            }
+        },
+        {
+            "d": "2026-10-08",
+            "FXAUDCAD": {
+                "v": "0.9902"
+            },
+            "FXCNYCAD": {
+                "v": "0.2125"
+            },
+            "FXEURCAD": {
+                "v": "1.5950"
+            },
+            "FXHKDCAD": {
+                "v": "0.1814"
+            },
+            "FXJPYCAD": {
+                "v": "0.009010"
+            },
+            "FXNZDCAD": {
+                "v": "0.7973"
+            },
+            "FXSGDCAD": {
+                "v": "1.1114"
+            },
+            "FXKRWCAD": {
+                "v": "0.001061"
+            },
+            "FXCHFCAD": {
+                "v": "1.7101"
+            },
+            "FXTWDCAD": {
+                "v": "0.04456"
+            },
+            "FXTHBCAD": {
+                "v": "0.04230"
+            },
+            "FXGBPCAD": {
+                "v": "1.8822"
+            },
+            "FXUSDCAD": {
+                "v": "1.4240"
+            }
+        },
+        {
+            "d": "2026-10-09",
+            "FXAUDCAD": {
+                "v": "0.9958"
+            },
+            "FXCNYCAD": {
+                "v": "0.2132"
+            },
+            "FXEURCAD": {
+                "v": "1.5978"
+            },
+            "FXHKDCAD": {
+                "v": "0.1818"
+            },
+            "FXJPYCAD": {
+                "v": "0.009020"
+            },
+            "FXNZDCAD": {
+                "v": "0.8005"
+            },
+            "FXSGDCAD": {
+                "v": "1.1140"
+            },
+            "FXKRWCAD": {
+                "v": "0.001063"
+            },
+            "FXCHFCAD": {
+                "v": "1.7180"
+            },
+            "FXTWDCAD": {
+                "v": "0.04467"
+            },
+            "FXTHBCAD": {
+                "v": "0.04255"
+            },
+            "FXGBPCAD": {
+                "v": "1.8879"
+            },
+            "FXUSDCAD": {
+                "v": "1.4271"
+            }
+        },
+        {
+            "d": "2026-10-13",
+            "FXAUDCAD": {
+                "v": "0.9928"
+            },
+            "FXCNYCAD": {
+                "v": "0.2125"
+            },
+            "FXEURCAD": {
+                "v": "1.5919"
+            },
+            "FXHKDCAD": {
+                "v": "0.1812"
+            },
+            "FXJPYCAD": {
+                "v": "0.008980"
+            },
+            "FXNZDCAD": {
+                "v": "0.7983"
+            },
+            "FXSGDCAD": {
+                "v": "1.1111"
+            },
+            "FXKRWCAD": {
+                "v": "0.001060"
+            },
+            "FXCHFCAD": {
+                "v": "1.7079"
+            },
+            "FXTWDCAD": {
+                "v": "0.04420"
+            },
+            "FXTHBCAD": {
+                "v": "0.04236"
+            },
+            "FXGBPCAD": {
+                "v": "1.8841"
+            },
+            "FXUSDCAD": {
+                "v": "1.4222"
+            }
+        },
+        {
+            "d": "2026-10-14",
+            "FXAUDCAD": {
+                "v": "0.9936"
+            },
+            "FXCNYCAD": {
+                "v": "0.2131"
+            },
+            "FXEURCAD": {
+                "v": "1.5883"
+            },
+            "FXHKDCAD": {
+                "v": "0.1817"
+            },
+            "FXJPYCAD": {
+                "v": "0.008990"
+            },
+            "FXNZDCAD": {
+                "v": "0.7962"
+            },
+            "FXSGDCAD": {
+                "v": "1.1093"
+            },
+            "FXKRWCAD": {
+                "v": "0.001063"
+            },
+            "FXCHFCAD": {
+                "v": "1.7040"
+            },
+            "FXTWDCAD": {
+                "v": "0.04437"
+            },
+            "FXTHBCAD": {
+                "v": "0.04236"
+            },
+            "FXGBPCAD": {
+                "v": "1.8796"
+            },
+            "FXUSDCAD": {
+                "v": "1.4263"
+            }
+        },
+        {
+            "d": "2026-10-15",
+            "FXAUDCAD": {
+                "v": "0.9813"
+            },
+            "FXCNYCAD": {
+                "v": "0.2122"
+            },
+            "FXEURCAD": {
+                "v": "1.5912"
+            },
+            "FXHKDCAD": {
+                "v": "0.1809"
+            },
+            "FXJPYCAD": {
+                "v": "0.008980"
+            },
+            "FXNZDCAD": {
+                "v": "0.7962"
+            },
+            "FXSGDCAD": {
+                "v": "1.1069"
+            },
+            "FXKRWCAD": {
+                "v": "0.001056"
+            },
+            "FXCHFCAD": {
+                "v": "1.7133"
+            },
+            "FXTWDCAD": {
+                "v": "0.04382"
+            },
+            "FXTHBCAD": {
+                "v": "0.04235"
+            },
+            "FXGBPCAD": {
+                "v": "1.8824"
+            },
+            "FXUSDCAD": {
+                "v": "1.4196"
+            }
+        },
+        {
+            "d": "2026-10-16",
+            "FXAUDCAD": {
+                "v": "0.9837"
+            },
+            "FXCNYCAD": {
+                "v": "0.2117"
+            },
+            "FXEURCAD": {
+                "v": "1.5908"
+            },
+            "FXHKDCAD": {
+                "v": "0.1804"
+            },
+            "FXJPYCAD": {
+                "v": "0.008960"
+            },
+            "FXNZDCAD": {
+                "v": "0.8003"
+            },
+            "FXSGDCAD": {
+                "v": "1.1060"
+            },
+            "FXKRWCAD": {
+                "v": "0.001061"
+            },
+            "FXCHFCAD": {
+                "v": "1.7176"
+            },
+            "FXTWDCAD": {
+                "v": "0.04365"
+            },
+            "FXTHBCAD": {
+                "v": "0.04233"
+            },
+            "FXGBPCAD": {
+                "v": "1.8871"
+            },
+            "FXUSDCAD": {
+                "v": "1.4154"
+            }
+        },
+        {
+            "d": "2026-10-19",
+            "FXAUDCAD": {
+                "v": "0.9842"
+            },
+            "FXCNYCAD": {
+                "v": "0.2110"
+            },
+            "FXEURCAD": {
+                "v": "1.5810"
+            },
+            "FXHKDCAD": {
+                "v": "0.1796"
+            },
+            "FXJPYCAD": {
+                "v": "0.008900"
+            },
+            "FXNZDCAD": {
+                "v": "0.7987"
+            },
+            "FXSGDCAD": {
+                "v": "1.1015"
+            },
+            "FXKRWCAD": {
+                "v": "0.001059"
+            },
+            "FXCHFCAD": {
+                "v": "1.7068"
+            },
+            "FXTWDCAD": {
+                "v": "0.04340"
+            },
+            "FXTHBCAD": {
+                "v": "0.04199"
+            },
+            "FXGBPCAD": {
+                "v": "1.8767"
+            },
+            "FXUSDCAD": {
+                "v": "1.4097"
+            }
+        },
+        {
+            "d": "2026-10-20",
+            "FXAUDCAD": {
+                "v": "0.9837"
+            },
+            "FXCNYCAD": {
+                "v": "0.2104"
+            },
+            "FXEURCAD": {
+                "v": "1.5786"
+            },
+            "FXHKDCAD": {
+                "v": "0.1791"
+            },
+            "FXJPYCAD": {
+                "v": "0.008890"
+            },
+            "FXNZDCAD": {
+                "v": "0.7988"
+            },
+            "FXSGDCAD": {
+                "v": "1.0999"
+            },
+            "FXKRWCAD": {
+                "v": "0.001059"
+            },
+            "FXCHFCAD": {
+                "v": "1.7040"
+            },
+            "FXTWDCAD": {
+                "v": "0.04305"
+            },
+            "FXTHBCAD": {
+                "v": "0.04182"
+            },
+            "FXGBPCAD": {
+                "v": "1.8802"
+            },
+            "FXUSDCAD": {
+                "v": "1.4054"
+            }
+        },
+        {
+            "d": "2026-10-21",
+            "FXAUDCAD": {
+                "v": "0.9881"
+            },
+            "FXCNYCAD": {
+                "v": "0.2106"
+            },
+            "FXEURCAD": {
+                "v": "1.5785"
+            },
+            "FXHKDCAD": {
+                "v": "0.1791"
+            },
+            "FXJPYCAD": {
+                "v": "0.008890"
+            },
+            "FXNZDCAD": {
+                "v": "0.8007"
+            },
+            "FXSGDCAD": {
+                "v": "1.1003"
+            },
+            "FXKRWCAD": {
+                "v": "0.001060"
+            },
+            "FXCHFCAD": {
+                "v": "1.7047"
+            },
+            "FXTWDCAD": {
+                "v": "0.04337"
+            },
+            "FXTHBCAD": {
+                "v": "0.04185"
+            },
+            "FXGBPCAD": {
+                "v": "1.8826"
+            },
+            "FXUSDCAD": {
+                "v": "1.4057"
+            }
+        },
+        {
+            "d": "2026-10-22",
+            "FXAUDCAD": {
+                "v": "0.9837"
+            },
+            "FXCNYCAD": {
+                "v": "0.2101"
+            },
+            "FXEURCAD": {
+                "v": "1.5719"
+            },
+            "FXHKDCAD": {
+                "v": "0.1789"
+            },
+            "FXJPYCAD": {
+                "v": "0.008930"
+            },
+            "FXNZDCAD": {
+                "v": "0.7963"
+            },
+            "FXSGDCAD": {
+                "v": "1.0973"
+            },
+            "FXKRWCAD": {
+                "v": "0.001057"
+            },
+            "FXCHFCAD": {
+                "v": "1.7051"
+            },
+            "FXTWDCAD": {
+                "v": "0.04303"
+            },
+            "FXTHBCAD": {
+                "v": "0.04157"
+            },
+            "FXGBPCAD": {
+                "v": "1.8768"
+            },
+            "FXUSDCAD": {
+                "v": "1.4021"
+            }
+        },
+        {
+            "d": "2026-10-23",
+            "FXAUDCAD": {
+                "v": "0.9838"
+            },
+            "FXCNYCAD": {
+                "v": "0.2098"
+            },
+            "FXEURCAD": {
+                "v": "1.5667"
+            },
+            "FXHKDCAD": {
+                "v": "0.1784"
+            },
+            "FXJPYCAD": {
+                "v": "0.008920"
+            },
+            "FXNZDCAD": {
+                "v": "0.7973"
+            },
+            "FXSGDCAD": {
+                "v": "1.0946"
+            },
+            "FXKRWCAD": {
+                "v": "0.001056"
+            },
+            "FXCHFCAD": {
+                "v": "1.6969"
+            },
+            "FXTWDCAD": {
+                "v": "0.04294"
+            },
+            "FXTHBCAD": {
+                "v": "0.04145"
+            },
+            "FXGBPCAD": {
+                "v": "1.8713"
+            },
+            "FXUSDCAD": {
+                "v": "1.3993"
+            }
+        },
+        {
+            "d": "2026-10-26",
+            "FXAUDCAD": {
+                "v": "0.9848"
+            },
+            "FXCNYCAD": {
+                "v": "0.2103"
+            },
+            "FXEURCAD": {
+                "v": "1.5687"
+            },
+            "FXHKDCAD": {
+                "v": "0.1788"
+            },
+            "FXJPYCAD": {
+                "v": "0.008910"
+            },
+            "FXNZDCAD": {
+                "v": "0.7970"
+            },
+            "FXSGDCAD": {
+                "v": "1.0951"
+            },
+            "FXKRWCAD": {
+                "v": "0.001058"
+            },
+            "FXCHFCAD": {
+                "v": "1.6961"
+            },
+            "FXTWDCAD": {
+                "v": "0.04305"
+            },
+            "FXTHBCAD": {
+                "v": "0.04151"
+            },
+            "FXGBPCAD": {
+                "v": "1.8721"
+            },
+            "FXUSDCAD": {
+                "v": "1.4025"
+            }
+        },
+        {
+            "d": "2026-10-27",
+            "FXAUDCAD": {
+                "v": "0.9872"
+            },
+            "FXCNYCAD": {
+                "v": "0.2106"
+            },
+            "FXEURCAD": {
+                "v": "1.5643"
+            },
+            "FXHKDCAD": {
+                "v": "0.1790"
+            },
+            "FXJPYCAD": {
+                "v": "0.008890"
+            },
+            "FXNZDCAD": {
+                "v": "0.7992"
+            },
+            "FXSGDCAD": {
+                "v": "1.0960"
+            },
+            "FXKRWCAD": {
+                "v": "0.001058"
+            },
+            "FXCHFCAD": {
+                "v": "1.6942"
+            },
+            "FXTWDCAD": {
+                "v": "0.04330"
+            },
+            "FXTHBCAD": {
+                "v": "0.04158"
+            },
+            "FXGBPCAD": {
+                "v": "1.8697"
+            },
+            "FXUSDCAD": {
+                "v": "1.4038"
+            }
+        },
+        {
+            "d": "2026-10-28",
+            "FXAUDCAD": {
+                "v": "0.9881"
+            },
+            "FXCNYCAD": {
+                "v": "0.2105"
+            },
+            "FXEURCAD": {
+                "v": "1.5636"
+            },
+            "FXHKDCAD": {
+                "v": "0.1789"
+            },
+            "FXJPYCAD": {
+                "v": "0.008880"
+            },
+            "FXNZDCAD": {
+                "v": "0.7887"
+            },
+            "FXSGDCAD": {
+                "v": "1.0945"
+            },
+            "FXKRWCAD": {
+                "v": "0.001045"
+            },
+            "FXCHFCAD": {
+                "v": "1.6917"
+            },
+            "FXTWDCAD": {
+                "v": "0.04329"
+            },
+            "FXTHBCAD": {
+                "v": "0.04156"
+            },
+            "FXGBPCAD": {
+                "v": "1.8673"
+            },
+            "FXUSDCAD": {
+                "v": "1.4036"
+            }
+        },
+        {
+            "d": "2026-10-29",
+            "FXAUDCAD": {
+                "v": "0.9833"
+            },
+            "FXCNYCAD": {
+                "v": "0.2100"
+            },
+            "FXEURCAD": {
+                "v": "1.5601"
+            },
+            "FXHKDCAD": {
+                "v": "0.1782"
+            },
+            "FXJPYCAD": {
+                "v": "0.008860"
+            },
+            "FXNZDCAD": {
+                "v": "0.7866"
+            },
+            "FXSGDCAD": {
+                "v": "1.0920"
+            },
+            "FXKRWCAD": {
+                "v": "0.001045"
+            },
+            "FXCHFCAD": {
+                "v": "1.6912"
+            },
+            "FXTWDCAD": {
+                "v": "0.04296"
+            },
+            "FXTHBCAD": {
+                "v": "0.04147"
+            },
+            "FXGBPCAD": {
+                "v": "1.8676"
+            },
+            "FXUSDCAD": {
+                "v": "1.3985"
+            }
+        },
+        {
+            "d": "2026-10-30",
+            "FXAUDCAD": {
+                "v": "0.9813"
+            },
+            "FXCNYCAD": {
+                "v": "0.2098"
+            },
+            "FXEURCAD": {
+                "v": "1.5582"
+            },
+            "FXHKDCAD": {
+                "v": "0.1779"
+            },
+            "FXJPYCAD": {
+                "v": "0.008870"
+            },
+            "FXNZDCAD": {
+                "v": "0.7865"
+            },
+            "FXSGDCAD": {
+                "v": "1.0922"
+            },
+            "FXKRWCAD": {
+                "v": "0.001046"
+            },
+            "FXCHFCAD": {
+                "v": "1.6947"
+            },
+            "FXTWDCAD": {
+                "v": "0.04280"
+            },
+            "FXTHBCAD": {
+                "v": "0.04135"
+            },
+            "FXGBPCAD": {
+                "v": "1.8699"
+            },
+            "FXUSDCAD": {
+                "v": "1.3960"
+            }
+        },
+        {
+            "d": "2026-11-02",
+            "FXAUDCAD": {
+                "v": "0.9796"
+            },
+            "FXCNYCAD": {
+                "v": "0.2102"
+            },
+            "FXEURCAD": {
+                "v": "1.5660"
+            },
+            "FXHKDCAD": {
+                "v": "0.1781"
+            },
+            "FXJPYCAD": {
+                "v": "0.008860"
+            },
+            "FXNZDCAD": {
+                "v": "0.7862"
+            },
+            "FXSGDCAD": {
+                "v": "1.0929"
+            },
+            "FXKRWCAD": {
+                "v": "0.001040"
+            },
+            "FXCHFCAD": {
+                "v": "1.7068"
+            },
+            "FXTWDCAD": {
+                "v": "0.04290"
+            },
+            "FXTHBCAD": {
+                "v": "0.04146"
+            },
+            "FXGBPCAD": {
+                "v": "1.8752"
+            },
+            "FXUSDCAD": {
+                "v": "1.3978"
+            }
+        },
+        {
+            "d": "2026-11-03",
+            "FXAUDCAD": {
+                "v": "0.9760"
+            },
+            "FXCNYCAD": {
+                "v": "0.2098"
+            },
+            "FXEURCAD": {
+                "v": "1.5661"
+            },
+            "FXHKDCAD": {
+                "v": "0.1784"
+            },
+            "FXJPYCAD": {
+                "v": "0.008830"
+            },
+            "FXNZDCAD": {
+                "v": "0.7859"
+            },
+            "FXSGDCAD": {
+                "v": "1.0923"
+            },
+            "FXKRWCAD": {
+                "v": "0.001041"
+            },
+            "FXCHFCAD": {
+                "v": "1.7056"
+            },
+            "FXTWDCAD": {
+                "v": "0.04266"
+            },
+            "FXTHBCAD": {
+                "v": "0.04144"
+            },
+            "FXGBPCAD": {
+                "v": "1.8779"
+            },
+            "FXUSDCAD": {
+                "v": "1.3994"
+            }
+        },
+        {
+            "d": "2026-11-04",
+            "FXAUDCAD": {
+                "v": "0.9789"
+            },
+            "FXCNYCAD": {
+                "v": "0.2092"
+            },
+            "FXEURCAD": {
+                "v": "1.5688"
+            },
+            "FXHKDCAD": {
+                "v": "0.1780"
+            },
+            "FXJPYCAD": {
+                "v": "0.008810"
+            },
+            "FXNZDCAD": {
+                "v": "0.7856"
+            },
+            "FXSGDCAD": {
+                "v": "1.0919"
+            },
+            "FXKRWCAD": {
+                "v": "0.001041"
+            },
+            "FXCHFCAD": {
+                "v": "1.7092"
+            },
+            "FXTWDCAD": {
+                "v": "0.04248"
+            },
+            "FXTHBCAD": {
+                "v": "0.04152"
+            },
+            "FXGBPCAD": {
+                "v": "1.8811"
+            },
+            "FXUSDCAD": {
+                "v": "1.3961"
+            }
+        },
+        {
+            "d": "2026-11-05",
+            "FXAUDCAD": {
+                "v": "0.9741"
+            },
+            "FXCNYCAD": {
+                "v": "0.2098"
+            },
+            "FXEURCAD": {
+                "v": "1.5703"
+            },
+            "FXHKDCAD": {
+                "v": "0.1784"
+            },
+            "FXJPYCAD": {
+                "v": "0.008860"
+            },
+            "FXNZDCAD": {
+                "v": "0.7851"
+            },
+            "FXSGDCAD": {
+                "v": "1.0950"
+            },
+            "FXKRWCAD": {
+                "v": "0.001035"
+            },
+            "FXCHFCAD": {
+                "v": "1.7146"
+            },
+            "FXTWDCAD": {
+                "v": "0.04237"
+            },
+            "FXTHBCAD": {
+                "v": "0.04183"
+            },
+            "FXGBPCAD": {
+                "v": "1.8841"
+            },
+            "FXUSDCAD": {
+                "v": "1.3989"
+            }
+        },
+        {
+            "d": "2026-11-06",
+            "FXAUDCAD": {
+                "v": "0.9696"
+            },
+            "FXCNYCAD": {
+                "v": "0.2114"
+            },
+            "FXEURCAD": {
+                "v": "1.5732"
+            },
+            "FXHKDCAD": {
+                "v": "0.1800"
+            },
+            "FXJPYCAD": {
+                "v": "0.008910"
+            },
+            "FXNZDCAD": {
+                "v": "0.7823"
+            },
+            "FXSGDCAD": {
+                "v": "1.1004"
+            },
+            "FXKRWCAD": {
+                "v": "0.001036"
+            },
+            "FXCHFCAD": {
+                "v": "1.7207"
+            },
+            "FXTWDCAD": {
+                "v": "0.04305"
+            },
+            "FXTHBCAD": {
+                "v": "0.04206"
+            },
+            "FXGBPCAD": {
+                "v": "1.8857"
+            },
+            "FXUSDCAD": {
+                "v": "1.4113"
+            }
+        },
+        {
+            "d": "2026-11-09",
+            "FXAUDCAD": {
+                "v": "0.9758"
+            },
+            "FXCNYCAD": {
+                "v": "0.2117"
+            },
+            "FXEURCAD": {
+                "v": "1.5823"
+            },
+            "FXHKDCAD": {
+                "v": "0.1801"
+            },
+            "FXJPYCAD": {
+                "v": "0.008940"
+            },
+            "FXNZDCAD": {
+                "v": "0.7935"
+            },
+            "FXSGDCAD": {
+                "v": "1.1036"
+            },
+            "FXKRWCAD": {
+                "v": "0.001050"
+            },
+            "FXCHFCAD": {
+                "v": "1.7213"
+            },
+            "FXTWDCAD": {
+                "v": "0.04305"
+            },
+            "FXTHBCAD": {
+                "v": "0.04221"
+            },
+            "FXGBPCAD": {
+                "v": "1.8954"
+            },
+            "FXUSDCAD": {
+                "v": "1.4123"
+            }
+        },
+        {
+            "d": "2026-11-10",
+            "FXAUDCAD": {
+                "v": "0.9736"
+            },
+            "FXCNYCAD": {
+                "v": "0.2126"
+            },
+            "FXEURCAD": {
+                "v": "1.5839"
+            },
+            "FXHKDCAD": {
+                "v": "0.1808"
+            },
+            "FXJPYCAD": {
+                "v": "0.008940"
+            },
+            "FXNZDCAD": {
+                "v": "0.7944"
+            },
+            "FXSGDCAD": {
+                "v": "1.1065"
+            },
+            "FXKRWCAD": {
+                "v": "0.001056"
+            },
+            "FXCHFCAD": {
+                "v": "1.7192"
+            },
+            "FXTWDCAD": {
+                "v": "0.04298"
+            },
+            "FXTHBCAD": {
+                "v": "0.04221"
+            },
+            "FXGBPCAD": {
+                "v": "1.8939"
+            },
+            "FXUSDCAD": {
+                "v": "1.4181"
+            }
+        },
+        {
+            "d": "2026-11-12",
+            "FXAUDCAD": {
+                "v": "0.9709"
+            },
+            "FXCNYCAD": {
+                "v": "0.2137"
+            },
+            "FXEURCAD": {
+                "v": "1.5771"
+            },
+            "FXHKDCAD": {
+                "v": "0.1817"
+            },
+            "FXJPYCAD": {
+                "v": "0.008920"
+            },
+            "FXNZDCAD": {
+                "v": "0.7910"
+            },
+            "FXSGDCAD": {
+                "v": "1.1078"
+            },
+            "FXKRWCAD": {
+                "v": "0.001068"
+            },
+            "FXCHFCAD": {
+                "v": "1.7079"
+            },
+            "FXTWDCAD": {
+                "v": "0.04321"
+            },
+            "FXTHBCAD": {
+                "v": "0.04207"
+            },
+            "FXGBPCAD": {
+                "v": "1.8874"
+            },
+            "FXUSDCAD": {
+                "v": "1.4255"
+            }
+        },
+        {
+            "d": "2026-11-13",
+            "FXAUDCAD": {
+                "v": "0.9668"
+            },
+            "FXCNYCAD": {
+                "v": "0.2137"
+            },
+            "FXEURCAD": {
+                "v": "1.5734"
+            },
+            "FXHKDCAD": {
+                "v": "0.1817"
+            },
+            "FXJPYCAD": {
+                "v": "0.008920"
+            },
+            "FXNZDCAD": {
+                "v": "0.7883"
+            },
+            "FXSGDCAD": {
+                "v": "1.1069"
+            },
+            "FXKRWCAD": {
+                "v": "0.001067"
+            },
+            "FXCHFCAD": {
+                "v": "1.7000"
+            },
+            "FXTWDCAD": {
+                "v": "0.04335"
+            },
+            "FXTHBCAD": {
+                "v": "0.04207"
+            },
+            "FXGBPCAD": {
+                "v": "1.8848"
+            },
+            "FXUSDCAD": {
+                "v": "1.4257"
+            }
+        },
+        {
+            "d": "2026-11-16",
+            "FXAUDCAD": {
+                "v": "0.9645"
+            },
+            "FXCNYCAD": {
+                "v": "0.2145"
+            },
+            "FXEURCAD": {
+                "v": "1.5736"
+            },
+            "FXHKDCAD": {
+                "v": "0.1822"
+            },
+            "FXJPYCAD": {
+                "v": "0.008960"
+            },
+            "FXNZDCAD": {
+                "v": "0.7873"
+            },
+            "FXSGDCAD": {
+                "v": "1.1093"
+            },
+            "FXKRWCAD": {
+                "v": "0.001070"
+            },
+            "FXCHFCAD": {
+                "v": "1.7031"
+            },
+            "FXTWDCAD": {
+                "v": "0.04339"
+            },
+            "FXTHBCAD": {
+                "v": "0.04220"
+            },
+            "FXGBPCAD": {
+                "v": "1.8860"
+            },
+            "FXUSDCAD": {
+                "v": "1.4298"
+            }
+        },
+        {
+            "d": "2026-11-17",
+            "FXAUDCAD": {
+                "v": "0.9628"
+            },
+            "FXCNYCAD": {
+                "v": "0.2144"
+            },
+            "FXEURCAD": {
+                "v": "1.5726"
+            },
+            "FXHKDCAD": {
+                "v": "0.1821"
+            },
+            "FXJPYCAD": {
+                "v": "0.008970"
+            },
+            "FXNZDCAD": {
+                "v": "0.7858"
+            },
+            "FXSGDCAD": {
+                "v": "1.1092"
+            },
+            "FXKRWCAD": {
+                "v": "0.001070"
+            },
+            "FXCHFCAD": {
+                "v": "1.7019"
+            },
+            "FXTWDCAD": {
+                "v": "0.04339"
+            },
+            "FXTHBCAD": {
+                "v": "0.04227"
+            },
+            "FXGBPCAD": {
+                "v": "1.8876"
+            },
+            "FXUSDCAD": {
+                "v": "1.4291"
+            }
+        },
+        {
+            "d": "2026-11-18",
+            "FXAUDCAD": {
+                "v": "0.9625"
+            },
+            "FXCNYCAD": {
+                "v": "0.2149"
+            },
+            "FXEURCAD": {
+                "v": "1.5717"
+            },
+            "FXHKDCAD": {
+                "v": "0.1826"
+            },
+            "FXJPYCAD": {
+                "v": "0.008990"
+            },
+            "FXNZDCAD": {
+                "v": "0.7868"
+            },
+            "FXSGDCAD": {
+                "v": "1.1109"
+            },
+            "FXKRWCAD": {
+                "v": "0.001075"
+            },
+            "FXCHFCAD": {
+                "v": "1.6993"
+            },
+            "FXTWDCAD": {
+                "v": "0.04346"
+            },
+            "FXTHBCAD": {
+                "v": "0.04217"
+            },
+            "FXGBPCAD": {
+                "v": "1.8844"
+            },
+            "FXUSDCAD": {
+                "v": "1.4326"
+            }
+        },
+        {
+            "d": "2026-11-19",
+            "FXAUDCAD": {
+                "v": "0.9568"
+            },
+            "FXCNYCAD": {
+                "v": "0.2148"
+            },
+            "FXEURCAD": {
+                "v": "1.5726"
+            },
+            "FXHKDCAD": {
+                "v": "0.1825"
+            },
+            "FXJPYCAD": {
+                "v": "0.008960"
+            },
+            "FXNZDCAD": {
+                "v": "0.7882"
+            },
+            "FXSGDCAD": {
+                "v": "1.1090"
+            },
+            "FXKRWCAD": {
+                "v": "0.001075"
+            },
+            "FXCHFCAD": {
+                "v": "1.6978"
+            },
+            "FXTWDCAD": {
+                "v": "0.04339"
+            },
+            "FXTHBCAD": {
+                "v": "0.04219"
+            },
+            "FXGBPCAD": {
+                "v": "1.8783"
+            },
+            "FXUSDCAD": {
+                "v": "1.4317"
+            }
+        },
+        {
+            "d": "2026-11-20",
+            "FXAUDCAD": {
+                "v": "0.9514"
+            },
+            "FXCNYCAD": {
+                "v": "0.2145"
+            },
+            "FXEURCAD": {
+                "v": "1.5727"
+            },
+            "FXHKDCAD": {
+                "v": "0.1828"
+            },
+            "FXJPYCAD": {
+                "v": "0.009030"
+            },
+            "FXNZDCAD": {
+                "v": "0.7859"
+            },
+            "FXSGDCAD": {
+                "v": "1.1110"
+            },
+            "FXKRWCAD": {
+                "v": "0.001067"
+            },
+            "FXCHFCAD": {
+                "v": "1.7067"
+            },
+            "FXTWDCAD": {
+                "v": "0.04347"
+            },
+            "FXTHBCAD": {
+                "v": "0.04221"
+            },
+            "FXGBPCAD": {
+                "v": "1.8769"
+            },
+            "FXUSDCAD": {
+                "v": "1.4325"
+            }
+        },
+        {
+            "d": "2026-11-23",
+            "FXAUDCAD": {
+                "v": "0.9521"
+            },
+            "FXCNYCAD": {
+                "v": "0.2156"
+            },
+            "FXEURCAD": {
+                "v": "1.5672"
+            },
+            "FXHKDCAD": {
+                "v": "0.1832"
+            },
+            "FXJPYCAD": {
+                "v": "0.009030"
+            },
+            "FXNZDCAD": {
+                "v": "0.7824"
+            },
+            "FXSGDCAD": {
+                "v": "1.1124"
+            },
+            "FXKRWCAD": {
+                "v": "0.001070"
+            },
+            "FXCHFCAD": {
+                "v": "1.7063"
+            },
+            "FXTWDCAD": {
+                "v": "0.04376"
+            },
+            "FXTHBCAD": {
+                "v": "0.04229"
+            },
+            "FXGBPCAD": {
+                "v": "1.8734"
+            },
+            "FXUSDCAD": {
+                "v": "1.4369"
+            }
+        },
+        {
+            "d": "2026-11-24",
+            "FXAUDCAD": {
+                "v": "0.9494"
+            },
+            "FXCNYCAD": {
+                "v": "0.2145"
+            },
+            "FXEURCAD": {
+                "v": "1.5679"
+            },
+            "FXHKDCAD": {
+                "v": "0.1823"
+            },
+            "FXJPYCAD": {
+                "v": "0.008980"
+            },
+            "FXNZDCAD": {
+                "v": "0.7836"
+            },
+            "FXSGDCAD": {
+                "v": "1.1088"
+            },
+            "FXKRWCAD": {
+                "v": "0.001064"
+            },
+            "FXCHFCAD": {
+                "v": "1.7102"
+            },
+            "FXTWDCAD": {
+                "v": "0.04335"
+            },
+            "FXTHBCAD": {
+                "v": "0.04212"
+            },
+            "FXGBPCAD": {
+                "v": "1.8744"
+            },
+            "FXUSDCAD": {
+                "v": "1.4296"
+            }
+        },
+        {
+            "d": "2026-11-25",
+            "FXAUDCAD": {
+                "v": "0.9388"
+            },
+            "FXCNYCAD": {
+                "v": "0.2130"
+            },
+            "FXEURCAD": {
+                "v": "1.5591"
+            },
+            "FXHKDCAD": {
+                "v": "0.1814"
+            },
+            "FXJPYCAD": {
+                "v": "0.008940"
+            },
+            "FXNZDCAD": {
+                "v": "0.7784"
+            },
+            "FXSGDCAD": {
+                "v": "1.1014"
+            },
+            "FXKRWCAD": {
+                "v": "0.001057"
+            },
+            "FXCHFCAD": {
+                "v": "1.7121"
+            },
+            "FXTWDCAD": {
+                "v": "0.04278"
+            },
+            "FXTHBCAD": {
+                "v": "0.04171"
+            },
+            "FXGBPCAD": {
+                "v": "1.8619"
+            },
+            "FXUSDCAD": {
+                "v": "1.4219"
+            }
+        },
+        {
+            "d": "2026-11-26",
+            "FXAUDCAD": {
+                "v": "0.9447"
+            },
+            "FXCNYCAD": {
+                "v": "0.2139"
+            },
+            "FXEURCAD": {
+                "v": "1.5630"
+            },
+            "FXHKDCAD": {
+                "v": "0.1817"
+            },
+            "FXJPYCAD": {
+                "v": "0.008940"
+            },
+            "FXNZDCAD": {
+                "v": "0.7797"
+            },
+            "FXSGDCAD": {
+                "v": "1.1037"
+            },
+            "FXKRWCAD": {
+                "v": "0.001060"
+            },
+            "FXCHFCAD": {
+                "v": "1.7077"
+            },
+            "FXTWDCAD": {
+                "v": "0.04321"
+            },
+            "FXTHBCAD": {
+                "v": "0.04183"
+            },
+            "FXGBPCAD": {
+                "v": "1.8670"
+            },
+            "FXUSDCAD": {
+                "v": "1.4243"
+            }
+        },
+        {
+            "d": "2026-11-27",
+            "FXAUDCAD": {
+                "v": "0.9472"
+            },
+            "FXCNYCAD": {
+                "v": "0.2141"
+            },
+            "FXEURCAD": {
+                "v": "1.5587"
+            },
+            "FXHKDCAD": {
+                "v": "0.1820"
+            },
+            "FXJPYCAD": {
+                "v": "0.008930"
+            },
+            "FXNZDCAD": {
+                "v": "0.7789"
+            },
+            "FXSGDCAD": {
+                "v": "1.1042"
+            },
+            "FXKRWCAD": {
+                "v": "0.001068"
+            },
+            "FXCHFCAD": {
+                "v": "1.7041"
+            },
+            "FXTWDCAD": {
+                "v": "0.04319"
+            },
+            "FXTHBCAD": {
+                "v": "0.04198"
+            },
+            "FXGBPCAD": {
+                "v": "1.8669"
+            },
+            "FXUSDCAD": {
+                "v": "1.4247"
+            }
+        },
+        {
+            "d": "2026-11-30",
+            "FXAUDCAD": {
+                "v": "0.9433"
+            },
+            "FXCNYCAD": {
+                "v": "0.2146"
+            },
+            "FXEURCAD": {
+                "v": "1.5536"
+            },
+            "FXHKDCAD": {
+                "v": "0.1823"
+            },
+            "FXJPYCAD": {
+                "v": "0.008940"
+            },
+            "FXNZDCAD": {
+                "v": "0.7745"
+            },
+            "FXSGDCAD": {
+                "v": "1.1055"
+            },
+            "FXKRWCAD": {
+                "v": "0.001076"
+            },
+            "FXCHFCAD": {
+                "v": "1.6962"
+            },
+            "FXTWDCAD": {
+                "v": "0.04341"
+            },
+            "FXTHBCAD": {
+                "v": "0.04211"
+            },
+            "FXGBPCAD": {
+                "v": "1.8607"
+            },
+            "FXUSDCAD": {
+                "v": "1.4275"
+            }
+        },
+        {
+            "d": "2026-12-01",
+            "FXAUDCAD": {
+                "v": "0.9465"
+            },
+            "FXCNYCAD": {
+                "v": "0.2141"
+            },
+            "FXEURCAD": {
+                "v": "1.5508"
+            },
+            "FXHKDCAD": {
+                "v": "0.1820"
+            },
+            "FXJPYCAD": {
+                "v": "0.008890"
+            },
+            "FXNZDCAD": {
+                "v": "0.7744"
+            },
+            "FXSGDCAD": {
+                "v": "1.1035"
+            },
+            "FXKRWCAD": {
+                "v": "0.001075"
+            },
+            "FXCHFCAD": {
+                "v": "1.6860"
+            },
+            "FXTWDCAD": {
+                "v": "0.04332"
+            },
+            "FXTHBCAD": {
+                "v": "0.04205"
+            },
+            "FXGBPCAD": {
+                "v": "1.8578"
+            },
+            "FXUSDCAD": {
+                "v": "1.4265"
+            }
+        },
+        {
+            "d": "2026-12-02",
+            "FXAUDCAD": {
+                "v": "0.9450"
+            },
+            "FXCNYCAD": {
+                "v": "0.2137"
+            },
+            "FXEURCAD": {
+                "v": "1.5438"
+            },
+            "FXHKDCAD": {
+                "v": "0.1816"
+            },
+            "FXJPYCAD": {
+                "v": "0.008850"
+            },
+            "FXNZDCAD": {
+                "v": "0.7724"
+            },
+            "FXSGDCAD": {
+                "v": "1.0998"
+            },
+            "FXKRWCAD": {
+                "v": "0.001073"
+            },
+            "FXCHFCAD": {
+                "v": "1.6758"
+            },
+            "FXTWDCAD": {
+                "v": "0.04316"
+            },
+            "FXTHBCAD": {
+                "v": "0.04183"
+            },
+            "FXGBPCAD": {
+                "v": "1.8529"
+            },
+            "FXUSDCAD": {
+                "v": "1.4235"
+            }
+        },
+        {
+            "d": "2026-12-03",
+            "FXAUDCAD": {
+                "v": "0.9446"
+            },
+            "FXCNYCAD": {
+                "v": "0.2142"
+            },
+            "FXEURCAD": {
+                "v": "1.5431"
+            },
+            "FXHKDCAD": {
+                "v": "0.1821"
+            },
+            "FXJPYCAD": {
+                "v": "0.008880"
+            },
+            "FXNZDCAD": {
+                "v": "0.7696"
+            },
+            "FXSGDCAD": {
+                "v": "1.1020"
+            },
+            "FXKRWCAD": {
+                "v": "0.001080"
+            },
+            "FXCHFCAD": {
+                "v": "1.6761"
+            },
+            "FXTWDCAD": {
+                "v": "0.04329"
+            },
+            "FXTHBCAD": {
+                "v": "0.04218"
+            },
+            "FXGBPCAD": {
+                "v": "1.8507"
+            },
+            "FXUSDCAD": {
+                "v": "1.4266"
+            }
+        },
+        {
+            "d": "2026-12-04",
+            "FXAUDCAD": {
+                "v": "0.9363"
+            },
+            "FXCNYCAD": {
+                "v": "0.2131"
+            },
+            "FXEURCAD": {
+                "v": "1.5396"
+            },
+            "FXHKDCAD": {
+                "v": "0.1814"
+            },
+            "FXJPYCAD": {
+                "v": "0.008850"
+            },
+            "FXNZDCAD": {
+                "v": "0.7652"
+            },
+            "FXSGDCAD": {
+                "v": "1.0976"
+            },
+            "FXKRWCAD": {
+                "v": "0.001079"
+            },
+            "FXCHFCAD": {
+                "v": "1.6692"
+            },
+            "FXTWDCAD": {
+                "v": "0.04302"
+            },
+            "FXTHBCAD": {
+                "v": "0.04183"
+            },
+            "FXGBPCAD": {
+                "v": "1.8468"
+            },
+            "FXUSDCAD": {
+                "v": "1.4213"
+            }
+        },
+        {
+            "d": "2026-12-07",
+            "FXAUDCAD": {
+                "v": "0.9381"
+            },
+            "FXCNYCAD": {
+                "v": "0.2136"
+            },
+            "FXEURCAD": {
+                "v": "1.5476"
+            },
+            "FXHKDCAD": {
+                "v": "0.1817"
+            },
+            "FXJPYCAD": {
+                "v": "0.008880"
+            },
+            "FXNZDCAD": {
+                "v": "0.7688"
+            },
+            "FXSGDCAD": {
+                "v": "1.1012"
+            },
+            "FXKRWCAD": {
+                "v": "0.001084"
+            },
+            "FXCHFCAD": {
+                "v": "1.6707"
+            },
+            "FXTWDCAD": {
+                "v": "0.04319"
+            },
+            "FXTHBCAD": {
+                "v": "0.04204"
+            },
+            "FXGBPCAD": {
+                "v": "1.8504"
+            },
+            "FXUSDCAD": {
+                "v": "1.4239"
+            }
+        },
+        {
+            "d": "2026-12-08",
+            "FXAUDCAD": {
+                "v": "0.9372"
+            },
+            "FXCNYCAD": {
+                "v": "0.2136"
+            },
+            "FXEURCAD": {
+                "v": "1.5485"
+            },
+            "FXHKDCAD": {
+                "v": "0.1820"
+            },
+            "FXJPYCAD": {
+                "v": "0.008870"
+            },
+            "FXNZDCAD": {
+                "v": "0.7710"
+            },
+            "FXSGDCAD": {
+                "v": "1.1022"
+            },
+            "FXKRWCAD": {
+                "v": "0.001080"
+            },
+            "FXCHFCAD": {
+                "v": "1.6667"
+            },
+            "FXTWDCAD": {
+                "v": "0.04325"
+            },
+            "FXTHBCAD": {
+                "v": "0.04213"
+            },
+            "FXGBPCAD": {
+                "v": "1.8539"
+            },
+            "FXUSDCAD": {
+                "v": "1.4256"
+            }
+        },
+        {
+            "d": "2026-12-09",
+            "FXAUDCAD": {
+                "v": "0.9420"
+            },
+            "FXCNYCAD": {
+                "v": "0.2141"
+            },
+            "FXEURCAD": {
+                "v": "1.5536"
+            },
+            "FXHKDCAD": {
+                "v": "0.1825"
+            },
+            "FXJPYCAD": {
+                "v": "0.008860"
+            },
+            "FXNZDCAD": {
+                "v": "0.7755"
+            },
+            "FXSGDCAD": {
+                "v": "1.1053"
+            },
+            "FXKRWCAD": {
+                "v": "0.001082"
+            },
+            "FXCHFCAD": {
+                "v": "1.6715"
+            },
+            "FXTWDCAD": {
+                "v": "0.04324"
+            },
+            "FXTHBCAD": {
+                "v": "0.04217"
+            },
+            "FXGBPCAD": {
+                "v": "1.8632"
+            },
+            "FXUSDCAD": {
+                "v": "1.4288"
+            }
+        },
+        {
+            "d": "2026-12-10",
+            "FXAUDCAD": {
+                "v": "0.9394"
+            },
+            "FXCNYCAD": {
+                "v": "0.2153"
+            },
+            "FXEURCAD": {
+                "v": "1.5526"
+            },
+            "FXHKDCAD": {
+                "v": "0.1836"
+            },
+            "FXJPYCAD": {
+                "v": "0.008900"
+            },
+            "FXNZDCAD": {
+                "v": "0.7727"
+            },
+            "FXSGDCAD": {
+                "v": "1.1094"
+            },
+            "FXKRWCAD": {
+                "v": "0.001083"
+            },
+            "FXCHFCAD": {
+                "v": "1.6660"
+            },
+            "FXTWDCAD": {
+                "v": "0.04349"
+            },
+            "FXTHBCAD": {
+                "v": "0.04230"
+            },
+            "FXGBPCAD": {
+                "v": "1.8618"
+            },
+            "FXUSDCAD": {
+                "v": "1.4378"
+            }
+        },
+        {
+            "d": "2026-12-11",
+            "FXAUDCAD": {
+                "v": "0.9376"
+            },
+            "FXCNYCAD": {
+                "v": "0.2151"
+            },
+            "FXEURCAD": {
+                "v": "1.5505"
+            },
+            "FXHKDCAD": {
+                "v": "0.1835"
+            },
+            "FXJPYCAD": {
+                "v": "0.008910"
+            },
+            "FXNZDCAD": {
+                "v": "0.7736"
+            },
+            "FXSGDCAD": {
+                "v": "1.1079"
+            },
+            "FXKRWCAD": {
+                "v": "0.001084"
+            },
+            "FXCHFCAD": {
+                "v": "1.6676"
+            },
+            "FXTWDCAD": {
+                "v": "0.04345"
+            },
+            "FXTHBCAD": {
+                "v": "0.04231"
+            },
+            "FXGBPCAD": {
+                "v": "1.8570"
+            },
+            "FXUSDCAD": {
+                "v": "1.4371"
+            }
+        },
+        {
+            "d": "2026-12-14",
+            "FXAUDCAD": {
+                "v": "0.9327"
+            },
+            "FXCNYCAD": {
+                "v": "0.2155"
+            },
+            "FXEURCAD": {
+                "v": "1.5506"
+            },
+            "FXHKDCAD": {
+                "v": "0.1842"
+            },
+            "FXJPYCAD": {
+                "v": "0.008920"
+            },
+            "FXNZDCAD": {
+                "v": "0.7726"
+            },
+            "FXSGDCAD": {
+                "v": "1.1105"
+            },
+            "FXKRWCAD": {
+                "v": "0.001090"
+            },
+            "FXCHFCAD": {
+                "v": "1.6657"
+            },
+            "FXTWDCAD": {
+                "v": "0.04365"
+            },
+            "FXTHBCAD": {
+                "v": "0.04237"
+            },
+            "FXGBPCAD": {
+                "v": "1.8554"
+            },
+            "FXUSDCAD": {
+                "v": "1.4428"
+            }
+        },
+        {
+            "d": "2026-12-15",
+            "FXAUDCAD": {
+                "v": "0.9284"
+            },
+            "FXCNYCAD": {
+                "v": "0.2151"
+            },
+            "FXEURCAD": {
+                "v": "1.5505"
+            },
+            "FXHKDCAD": {
+                "v": "0.1840"
+            },
+            "FXJPYCAD": {
+                "v": "0.008900"
+            },
+            "FXNZDCAD": {
+                "v": "0.7726"
+            },
+            "FXSGDCAD": {
+                "v": "1.1084"
+            },
+            "FXKRWCAD": {
+                "v": "0.001075"
+            },
+            "FXCHFCAD": {
+                "v": "1.6605"
+            },
+            "FXTWDCAD": {
+                "v": "0.04353"
+            },
+            "FXTHBCAD": {
+                "v": "0.04244"
+            },
+            "FXGBPCAD": {
+                "v": "1.8508"
+            },
+            "FXUSDCAD": {
+                "v": "1.4412"
+            }
+        },
+        {
+            "d": "2026-12-16",
+            "FXAUDCAD": {
+                "v": "0.9245"
+            },
+            "FXCNYCAD": {
+                "v": "0.2156"
+            },
+            "FXEURCAD": {
+                "v": "1.5456"
+            },
+            "FXHKDCAD": {
+                "v": "0.1847"
+            },
+            "FXJPYCAD": {
+                "v": "0.008920"
+            },
+            "FXNZDCAD": {
+                "v": "0.7705"
+            },
+            "FXSGDCAD": {
+                "v": "1.1096"
+            },
+            "FXKRWCAD": {
+                "v": "0.001067"
+            },
+            "FXCHFCAD": {
+                "v": "1.6579"
+            },
+            "FXTWDCAD": {
+                "v": "0.04370"
+            },
+            "FXTHBCAD": {
+                "v": "0.04254"
+            },
+            "FXGBPCAD": {
+                "v": "1.8451"
+            },
+            "FXUSDCAD": {
+                "v": "1.4470"
+            }
+        },
+        {
+            "d": "2026-12-17",
+            "FXAUDCAD": {
+                "v": "0.9298"
+            },
+            "FXCNYCAD": {
+                "v": "0.2155"
+            },
+            "FXEURCAD": {
+                "v": "1.5478"
+            },
+            "FXHKDCAD": {
+                "v": "0.1844"
+            },
+            "FXJPYCAD": {
+                "v": "0.008950"
+            },
+            "FXNZDCAD": {
+                "v": "0.7707"
+            },
+            "FXSGDCAD": {
+                "v": "1.1097"
+            },
+            "FXKRWCAD": {
+                "v": "0.001076"
+            },
+            "FXCHFCAD": {
+                "v": "1.6637"
+            },
+            "FXTWDCAD": {
+                "v": "0.04362"
+            },
+            "FXTHBCAD": {
+                "v": "0.04241"
+            },
+            "FXGBPCAD": {
+                "v": "1.8448"
+            },
+            "FXUSDCAD": {
+                "v": "1.4449"
+            }
+        },
+        {
+            "d": "2026-12-18",
+            "FXAUDCAD": {
+                "v": "0.9331"
+            },
+            "FXCNYCAD": {
+                "v": "0.2152"
+            },
+            "FXEURCAD": {
+                "v": "1.5415"
+            },
+            "FXHKDCAD": {
+                "v": "0.1841"
+            },
+            "FXJPYCAD": {
+                "v": "0.008920"
+            },
+            "FXNZDCAD": {
+                "v": "0.7728"
+            },
+            "FXSGDCAD": {
+                "v": "1.1077"
+            },
+            "FXKRWCAD": {
+                "v": "0.001074"
+            },
+            "FXCHFCAD": {
+                "v": "1.6607"
+            },
+            "FXTWDCAD": {
+                "v": "0.04358"
+            },
+            "FXTHBCAD": {
+                "v": "0.04214"
+            },
+            "FXGBPCAD": {
+                "v": "1.8441"
+            },
+            "FXUSDCAD": {
+                "v": "1.4426"
+            }
+        },
+        {
+            "d": "2026-12-21",
+            "FXAUDCAD": {
+                "v": "0.9337"
+            },
+            "FXCNYCAD": {
+                "v": "0.2146"
+            },
+            "FXEURCAD": {
+                "v": "1.5405"
+            },
+            "FXHKDCAD": {
+                "v": "0.1838"
+            },
+            "FXJPYCAD": {
+                "v": "0.008900"
+            },
+            "FXNZDCAD": {
+                "v": "0.7724"
+            },
+            "FXSGDCAD": {
+                "v": "1.1061"
+            },
+            "FXKRWCAD": {
+                "v": "0.001079"
+            },
+            "FXCHFCAD": {
+                "v": "1.6617"
+            },
+            "FXTWDCAD": {
+                "v": "0.04356"
+            },
+            "FXTHBCAD": {
+                "v": "0.04213"
+            },
+            "FXGBPCAD": {
+                "v": "1.8395"
+            },
+            "FXUSDCAD": {
+                "v": "1.4394"
+            }
+        },
+        {
+            "d": "2026-12-22",
+            "FXAUDCAD": {
+                "v": "0.9328"
+            },
+            "FXCNYCAD": {
+                "v": "0.2139"
+            },
+            "FXEURCAD": {
+                "v": "1.5354"
+            },
+            "FXHKDCAD": {
+                "v": "0.1832"
+            },
+            "FXJPYCAD": {
+                "v": "0.008880"
+            },
+            "FXNZDCAD": {
+                "v": "0.7728"
+            },
+            "FXSGDCAD": {
+                "v": "1.1031"
+            },
+            "FXKRWCAD": {
+                "v": "0.001073"
+            },
+            "FXCHFCAD": {
+                "v": "1.6597"
+            },
+            "FXTWDCAD": {
+                "v": "0.04332"
+            },
+            "FXTHBCAD": {
+                "v": "0.04212"
+            },
+            "FXGBPCAD": {
+                "v": "1.8354"
+            },
+            "FXUSDCAD": {
+                "v": "1.4347"
+            }
+        },
+        {
+            "d": "2026-12-23",
+            "FXAUDCAD": {
+                "v": "0.9338"
+            },
+            "FXCNYCAD": {
+                "v": "0.2144"
+            },
+            "FXEURCAD": {
+                "v": "1.5344"
+            },
+            "FXHKDCAD": {
+                "v": "0.1835"
+            },
+            "FXJPYCAD": {
+                "v": "0.008880"
+            },
+            "FXNZDCAD": {
+                "v": "0.7721"
+            },
+            "FXSGDCAD": {
+                "v": "1.1045"
+            },
+            "FXKRWCAD": {
+                "v": "0.001074"
+            },
+            "FXCHFCAD": {
+                "v": "1.6597"
+            },
+            "FXTWDCAD": {
+                "v": "0.04347"
+            },
+            "FXTHBCAD": {
+                "v": "0.04220"
+            },
+            "FXGBPCAD": {
+                "v": "1.8326"
+            },
+            "FXUSDCAD": {
+                "v": "1.4377"
+            }
+        },
+        {
+            "d": "2026-12-24",
+            "FXAUDCAD": {
+                "v": "0.9354"
+            },
+            "FXCNYCAD": {
+                "v": "0.2147"
+            },
+            "FXEURCAD": {
+                "v": "1.5350"
+            },
+            "FXHKDCAD": {
+                "v": "0.1829"
+            },
+            "FXJPYCAD": {
+                "v": "0.008850"
+            },
+            "FXNZDCAD": {
+                "v": "0.7734"
+            },
+            "FXSGDCAD": {
+                "v": "1.1042"
+            },
+            "FXKRWCAD": {
+                "v": "0.001075"
+            },
+            "FXCHFCAD": {
+                "v": "1.6614"
+            },
+            "FXTWDCAD": {
+                "v": "0.04347"
+            },
+            "FXTHBCAD": {
+                "v": "0.04228"
+            },
+            "FXGBPCAD": {
+                "v": "1.8346"
+            },
+            "FXUSDCAD": {
+                "v": "1.4339"
+            }
+        }
+    ]
+}

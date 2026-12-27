@@ -1,0 +1,24 @@
+[Unit]
+Description=FXGate currency board
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=fxgate
+WorkingDirectory=/var/lib/fxgate
+Environment=GOMEMLIMIT=128MiB
+Environment=GOMAXPROCS=1
+Environment=FX_LISTEN=127.0.0.1:7816
+EnvironmentFile=-/etc/default/fxgate
+ExecStart=/usr/local/bin/fxgate -listen ${FX_LISTEN}
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

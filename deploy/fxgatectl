@@ -1,0 +1,224 @@
+#!/bin/sh
+# FXGate management & interactive shortcut (fx / FX / fxgatectl)
+set -eu
+
+ENV_FILE=/etc/default/fxgate
+CADDYFILE=/etc/caddy/Caddyfile
+MARK_BEGIN='# >>> FXGate managed start >>>'
+MARK_END='# <<< FXGate managed end <<<'
+SERVICE=fxgate.service
+
+has() { command -v "$1" >/dev/null 2>&1; }
+need_root() {
+  if [ "$(id -u)" != 0 ]; then
+    has sudo || { echo "Please run as root (or install sudo)." >&2; exit 1; }
+    exec sudo "$0" "$@"
+  fi
+}
+
+valid_domain() {
+  case "$1" in
+    ''|*[!a-zA-Z0-9.-]*|*..*|.*|*.) return 1 ;;
+    *.*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+remove_caddy_block() {
+  [ -f "$CADDYFILE" ] || return 0
+  grep -qF "$MARK_BEGIN" "$CADDYFILE" 2>/dev/null || return 0
+  tmp=$(mktemp)
+  awk -v b="$MARK_BEGIN" -v e="$MARK_END" '
+    $0 == b { skip=1; next }
+    $0 == e { skip=0; next }
+    !skip { print }
+  ' "$CADDYFILE" > "$tmp"
+  cp -f "$tmp" "$CADDYFILE"
+  rm -f "$tmp"
+}
+
+reload_caddy() {
+  if ! has caddy; then return 0; fi
+  if ! caddy validate --config "$CADDYFILE" >/dev/null 2>&1; then
+    echo "Caddyfile 校验失败，请检查 $CADDYFILE" >&2
+    return 1
+  fi
+  if [ -d /run/systemd/system ] && systemctl is-active --quiet caddy; then
+    systemctl reload caddy
+  else
+    caddy reload --config "$CADDYFILE" >/dev/null 2>&1 || true
+  fi
+}
+
+configure_caddy() {
+  need_root caddy
+  if ! has caddy; then
+    echo "未检测到 Caddy（本机默认仅监听 127.0.0.1:7816）。"
+    echo "如需自动 HTTPS 反代，请先安装 Caddy 后再运行 fx -> 3。"
+    return 0
+  fi
+  printf "检测到 Caddy。输入要绑定的域名（例如 fx.example.com，留空跳过）："
+  IFS= read -r domain || return 0
+  domain=$(printf '%s' "$domain" | tr -d '[:space:]')
+  [ -n "$domain" ] || { echo "已跳过 Caddy 反代配置。"; return 0; }
+  if ! valid_domain "$domain"; then
+    echo "域名格式无效：$domain" >&2
+    return 1
+  fi
+  mkdir -p /etc/caddy
+  [ -f "$CADDYFILE" ] || : > "$CADDYFILE"
+  [ -f "${CADDYFILE}.bak.fxgate" ] || cp -a "$CADDYFILE" "${CADDYFILE}.bak.fxgate"
+  saved=$(mktemp)
+  cp -a "$CADDYFILE" "$saved"
+  remove_caddy_block
+  port=$(grep '^FX_LISTEN=' "$ENV_FILE" 2>/dev/null | head -n1 | cut -d= -f2- || true)
+  [ -n "$port" ] || port='127.0.0.1:7816'
+  cat >> "$CADDYFILE" <<EOF
+
+$MARK_BEGIN
+$domain {
+    encode zstd gzip
+    reverse_proxy $port
+}
+$MARK_END
+EOF
+  if caddy validate --config "$CADDYFILE" >/dev/null 2>&1; then
+    reload_caddy || true
+    rm -f "$saved"
+    echo "已完成 Caddy 反代配置：https://$domain -> $port"
+  else
+    cp -a "$saved" "$CADDYFILE"
+    rm -f "$saved"
+    echo "Caddy 配置校验失败，已自动回滚原配置。" >&2
+    return 1
+  fi
+}
+
+set_env_key() {
+  key="$1"; val="$2"
+  touch "$ENV_FILE"
+  chmod 600 "$ENV_FILE"
+  tmp=$(mktemp)
+  grep -v "^${key}=" "$ENV_FILE" > "$tmp" 2>/dev/null || true
+  if [ -n "$val" ]; then
+    printf '%s=%s\n' "$key" "$val" >> "$tmp"
+  fi
+  cp -f "$tmp" "$ENV_FILE"
+  chmod 600 "$ENV_FILE"
+  rm -f "$tmp"
+}
+
+configure_api() {
+  need_root api
+  echo "可选数据源 API 配置（不配置也可正常使用 Wise、欧洲央行、CFETS 等全部免 Key 源）"
+  echo "  1) 设置 / 更新 Twelve Data API Key（免费档 800 credits/天，程序硬锁 15 分钟 / 768）"
+  echo "  2) 清除已保存的 Twelve Data API Key"
+  echo "  0) 返回"
+  printf "请选择 [0-2]："
+  IFS= read -r choice || return 0
+  case "$choice" in
+    1)
+      printf "请输入 Twelve Data API Key（隐藏输入，直接回车取消）："
+      stty -echo 2>/dev/null || true
+      IFS= read -r tdkey || true
+      stty echo 2>/dev/null || true
+      echo ""
+      tdkey=$(printf '%s' "$tdkey" | tr -d '[:space:]')
+      [ -n "$tdkey" ] || { echo "未输入密钥，保持原样。"; return 0; }
+      set_env_key TWELVE_DATA_KEY "$tdkey"
+      unset tdkey
+      if systemctl is-enabled --quiet "$SERVICE" 2>/dev/null; then
+        systemctl restart "$SERVICE"
+      fi
+      echo "已写入 $ENV_FILE（权限 600）并重启 FXGate。"
+      ;;
+    2)
+      set_env_key TWELVE_DATA_KEY ""
+      if systemctl is-enabled --quiet "$SERVICE" 2>/dev/null; then
+        systemctl restart "$SERVICE"
+      fi
+      echo "已清除 Twelve Data API Key 并重启 FXGate。"
+      ;;
+    *) echo "已取消。" ;;
+  esac
+}
+
+do_uninstall() {
+  need_root uninstall
+  printf "确认卸载 FXGate 服务与 fx/FX 快捷键？[y/N]："
+  IFS= read -r ans || return 0
+  case "$ans" in y|Y|yes|YES) ;; *) echo "已取消卸载。"; return 0 ;; esac
+
+  if has systemctl && [ -d /run/systemd/system ]; then
+    systemctl stop "$SERVICE" 2>/dev/null || true
+    systemctl disable "$SERVICE" 2>/dev/null || true
+    rm -f "/etc/systemd/system/$SERVICE"
+    systemctl daemon-reload
+  fi
+  if [ -f "$CADDYFILE" ] && grep -qF "$MARK_BEGIN" "$CADDYFILE" 2>/dev/null; then
+    remove_caddy_block
+    reload_caddy || true
+    echo "已移除 Caddyfile 中的 FXGate 反代配置。"
+  fi
+  rm -f /usr/local/bin/fxgate /usr/local/bin/fxgatectl /usr/local/bin/fx /usr/local/bin/FX
+
+  printf "是否同时删除本地数据库（/var/lib/fxgate）与 API 配置（/etc/default/fxgate）？[y/N]："
+  IFS= read -r purge || purge=n
+  case "$purge" in
+    y|Y|yes|YES)
+      rm -rf /var/lib/fxgate "$ENV_FILE"
+      echo "已清理数据与配置。"
+      ;;
+    *)
+      echo "已保留 /var/lib/fxgate 与 $ENV_FILE。"
+      ;;
+  esac
+  echo "FXGate 卸载完成。"
+}
+
+menu() {
+  while :; do
+    echo ""
+    echo "=========================================="
+    echo "  FXGate · 实时汇率看板（快捷键: fx / FX）"
+    echo "=========================================="
+    echo "  1) 查看运行状态"
+    echo "  2) 配置可选 API 密钥（Twelve Data）"
+    echo "  3) 配置 / 更新 Caddy 自动反代"
+    echo "  4) 重启服务 / 查看日志"
+    echo "  5) 卸载 FXGate（含清理 Caddy 配置）"
+    echo "  0) 退出"
+    echo "=========================================="
+    printf "请选择 [0-5]："
+    IFS= read -r opt || exit 0
+    case "$opt" in
+      1) systemctl status "$SERVICE" --no-pager || true ;;
+      2) configure_api ;;
+      3) configure_caddy ;;
+      4)
+        printf "输入 r 重启，l 查看日志，s 停止，t 启动："
+        IFS= read -r sub || continue
+        case "$sub" in
+          r|R) need_root restart; systemctl restart "$SERVICE"; echo "已重启。" ;;
+          l|L) journalctl -u "$SERVICE" -n 60 --no-pager || true ;;
+          s|S) need_root stop; systemctl stop "$SERVICE"; echo "已停止。" ;;
+          t|T) need_root start; systemctl start "$SERVICE"; echo "已启动。" ;;
+          *) echo "已取消。" ;;
+        esac
+        ;;
+      5) do_uninstall; exit 0 ;;
+      0) exit 0 ;;
+      *) echo "无效选项。" ;;
+    esac
+  done
+}
+
+case "${1:-menu}" in
+  menu) menu ;;
+  start|stop|restart|status) need_root "$1"; exec systemctl "$1" "$SERVICE" ;;
+  logs) exec journalctl -u "$SERVICE" -n 80 --no-pager ;;
+  api) configure_api ;;
+  caddy) configure_caddy ;;
+  uninstall) do_uninstall ;;
+  *) echo "用法: fx [status|start|stop|restart|logs|api|caddy|uninstall]"; exit 1 ;;
+esac
