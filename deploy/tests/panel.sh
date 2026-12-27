@@ -97,7 +97,7 @@ printf '0\n' | bash "$root/docker-panel" > "$root/docker-log"
 grep -q '端口占用' "$root/docker-log"
 unset -f docker timeout
 bundle v0.2.1 good
-printf '1\n6\n7\n4\n3\n5\n0\n' | bash "$root/setup.sh" > "$root/log"
+printf '1\n4\n8\n2\n1\n3\n0\n' | bash "$root/setup.sh" > "$root/log"
 [[ -f "$root/active" && -f "$root/enabled" && -x "$ctl" ]]
 grep -q 'log sample' "$root/log"
 grep -q 'v0.2.1' "$root/log"
@@ -105,11 +105,13 @@ printf '0\n' | COLUMNS=36 bash "$ctl" > "$root/narrow"
 grep -q '状态与地址' "$root/narrow"
 grep -q '删除全部数据' "$root/narrow"
 printf '0\n' | COLUMNS=86 bash "$ctl" > "$root/wide"
-grep -q '启动服务.*停止服务' "$root/wide"
+grep -q '1  启动服务.*2  停止服务' "$root/wide"
 if grep -q '启动服务.*停止服务' "$root/narrow"; then exit 1; fi
-printf '9\n1\nfake_test_value\n0\n' | bash "$ctl" > "$root/keylog"
+printf '6\n1\nfake_test_value\n0\n' | bash "$ctl" > "$root/keylog"
 grep -q 'fake_test_value' "$root/etc/default/fxgate"
 grep -q '已接收 15 个字符' "$root/keylog"
+printf '6\n0\n' | bash "$ctl" > "$root/keyhint"
+grep -q 'fake...alue（共 15 个字符）' "$root/keyhint"
 ! grep -q 'fake_test_value' "$root/keylog"
 echo 'other.example.com {}' > "$root/etc/caddy/Caddyfile"
 touch "$root/manual"
@@ -172,18 +174,18 @@ if bash "$ctl" upgrade; then exit 1; fi
 grep -q good "$root/usr/local/bin/fxgate"
 bundle v0.2.2 next
 touch "$root/wget-only"
-printf '4\n2\n0\n' | bash "$ctl" > "$root/upgrade"
+printf '2\n7\n0\n' | bash "$ctl" > "$root/upgrade"
 [[ ! -f "$root/active" && -f "$root/wget-used" ]]
 grep -q next "$root/usr/local/bin/fxgate"
 grep -q fake_test_value "$root/etc/default/fxgate"
-printf '11\nno\n0\n' | bash "$ctl" > "$root/keep"
+printf '10\nno\n0\n' | bash "$ctl" > "$root/keep"
 [[ -x "$ctl" ]]
-printf '10\ny\n' | bash "$ctl" > "$root/uninstall"
+printf '9\ny\n' | bash "$ctl" > "$root/uninstall"
 [[ ! -f "$ctl" && -f "$root/var/lib/private/fxgate/record" && -f "$root/etc/default/fxgate" ]]
 grep -q 'other.example.com' "$root/etc/caddy/Caddyfile"
 grep -q '# fx.example.com' "$root/etc/caddy/Caddyfile"
 if grep -q 'fx.example.com {' "$root/etc/caddy/Caddyfile"; then exit 1; fi
 bash "$root/setup.sh" install
-printf '11\nDELETE\n' | bash "$ctl" > "$root/purge"
+printf '10\nDELETE\n' | bash "$ctl" > "$root/purge"
 [[ ! -f "$ctl" && ! -d "$root/var/lib/private/fxgate" && ! -f "$root/etc/default/fxgate" && ! -d "$root/var/lib/fxgate" ]]
 echo 'PASS: lifecycle, API, Caddy, rollback, digest mismatch, wget, preserve, purge'

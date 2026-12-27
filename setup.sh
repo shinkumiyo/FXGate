@@ -4,7 +4,7 @@ if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 
 fxgate_panel() {
   set -uo pipefail
-  local VERSION=v0.2.4
+  local VERSION=v0.2.5
   local releases=https://github.com/shinkumiyo/FXGate/releases
   local bin=/usr/local/bin service=fxgate.service unit=/etc/systemd/system/fxgate.service
   local envfile=/etc/default/fxgate proxy=fxgate-proxy.service proxy_dir=/etc/fxgate-proxy
@@ -119,7 +119,6 @@ fxgate_panel() {
     local rc=$?
     trap - EXIT INT TERM HUP
     set +e
-    if [[ -n "${saved_tty:-}" ]]; then stty "$saved_tty" </dev/tty 2>/dev/null || :; fi
     if [[ -n "${sys_checkfile:-}" ]]; then rm -f -- "$sys_checkfile"; fi
     if (( sys_proxy_rollback )); then restore_sys_caddy; fi
     if (( proxy_rollback )); then restore_caddy; fi
@@ -139,7 +138,7 @@ fxgate_panel() {
     owned
     if installed; then
       old=$(current_version)
-      [[ "$action" != install ]] || { echo "已安装 $old。想更新请选 2。"; return 0; }
+      [[ "$action" != install ]] || { echo "已安装 $old。想更新请选 7。"; return 0; }
     elif [[ "$action" == upgrade ]]; then
       fail "还没有安装，请先选 1。"
     fi
@@ -195,13 +194,13 @@ fxgate_panel() {
       rollback=0
       echo "FXGate $ver 已启动。"
       show_address
-      echo "以后输入 fx 回到面板。配置域名选 8，API 密钥选 9。"
+      echo "以后输入 fx 回到面板。配置域名选 5，API 密钥选 6。"
       if [[ -z "$old" && -t 0 ]]; then
         change_caddy configure
       fi
     else
       rollback=0
-      echo "已更新至 $ver，保持停止状态。选 3 启动。"
+      echo "已更新至 $ver，保持停止状态。选 1 启动。"
     fi
   }
 
@@ -301,6 +300,41 @@ fxgate_panel() {
     else
       echo "已撤销本次系统 Caddy 变更，原站点未受影响。" >&2
     fi
+  }
+  proxy_reason() {
+    local start other_caddy c port_info
+    if systemctl is-active --quiet caddy 2>/dev/null; then
+      start=$(systemctl show caddy -p ExecStart --value 2>/dev/null) || start=''
+      if [[ -n "$start" ]]; then
+        echo "检测到正在运行自定义 caddy.service（未使用标准 /etc/caddy/Caddyfile）"
+        return
+      fi
+    fi
+    other_caddy=$(systemctl list-units --type=service --state=active --no-legend --no-pager 2>/dev/null | awk '$1 ~ /caddy/ {print $1; exit}') || other_caddy=''
+    if [[ -n "$other_caddy" ]]; then
+      echo "检测到运行中的独立代理服务 $other_caddy（非标准系统 caddy.service）"
+      return
+    fi
+    for c in nginx openresty apache2 httpd traefik haproxy; do
+      if has "$c"; then
+        echo "检测到已安装 $c，FXGate 不会改动其配置"
+        return
+      fi
+    done
+    if ! ports_free; then
+      port_info=$(ss -H -ltnp 'sport = :80 or sport = :443' 2>/dev/null | head -n1) || port_info=''
+      if [[ -n "$port_info" ]]; then
+        echo "80/443 端口已被占用：$port_info"
+      else
+        echo "80/443 端口已被其他服务占用"
+      fi
+      return
+    fi
+    if ! docker_free 2>/dev/null; then
+      echo "检测到容器占用了 80/443 端口"
+      return
+    fi
+    echo "未确认有独立的标准反代环境，请手动配置"
   }
   proxy_plan() {
     local path
@@ -422,6 +456,7 @@ fxgate_panel() {
       manual) echo "  未确认有独立的反代环境，请手动配置。";;
     esac
     if [[ "$plan" == manual || "$plan" == busy ]]; then
+      echo "  原因      $(proxy_reason)"
       echo "  转发目标  http://$upstream"
       hint "不会修改或重载已有服务。"
     elif [[ "$plan" == shared ]]; then
@@ -435,10 +470,23 @@ fxgate_panel() {
     read -rp "  ${accent}选择${plain}（回车跳过）> " choice || return 0
     case "$choice" in
       0|'') return 0;;
-      2) echo "在你使用的代理中添加站点，绑定域名和证书。"
-         echo "转发目标  http://$upstream"
+      2) echo "在你使用的代理中添加站点，绑定域名和证书，转发目标 http://$upstream"
+         echo
+         echo "Caddy 示例："
+         echo "  fx.example.com {"
+         echo "      encode zstd gzip"
+         echo "      reverse_proxy $upstream"
+         echo "  }"
+         echo
+         echo "Nginx 示例（放在 HTTPS server 块内）："
+         echo "  location / {"
+         echo "      proxy_pass http://$upstream;"
+         echo "      proxy_set_header Host \$host;"
+         echo "      proxy_set_header X-Forwarded-Proto \$scheme;"
+         echo "  }"
+         echo
          echo "容器内的 127.0.0.1 指向容器自身，请确认代理能访问宿主机。"
-         echo "请自行检查配置并重载。公开后看板和 CSV 无需登录即可访问。"
+         echo "公开后看板和 CSV 无需登录即可访问。"
          return 0;;
       3) [[ "$plan" == owned ]] || { [[ "$plan" == shared ]] && grep -Fxq "$begin" "$sys_caddyfile"; } || fail "没有可移除的 FXGate 域名配置。"
          read -rp "移除 FXGate 域名配置？[y/N] " choice || return 0
@@ -449,14 +497,14 @@ fxgate_panel() {
       *) fail "请输入菜单中的编号。";;
     esac
     [[ "$upstream" =~ ^(127\.0\.0\.1|localhost|\[::1\]):[0-9]+$ ]] || fail "自定义监听地址请手动反代。"
-    active && health || fail "请先选 3 启动 FXGate，确认服务正常后再配置域名。"
+    active && health || fail "请先选 1 启动 FXGate，确认服务正常后再配置域名。"
     echo "  请先把域名解析到本机，放行 TCP 80、443。"
     echo "  公开后看板和 CSV 无需登录即可访问。仅供自己使用可按回车跳过。"
     read -rp "输入域名（如 fx.example.com）> " domain || return 0
     [[ -n "$domain" ]] || return 0
     domain=${domain,,}
     [[ ${#domain} -le 253 && "$domain" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]] || fail "只需域名，不带协议、端口或路径。"
-    getent ahosts "$domain" >/dev/null || fail "请检查 DNS 后通过 fx → 8 重试。"
+    getent ahosts "$domain" >/dev/null || fail "请检查 DNS 后通过 fx → 5 重试。"
     if [[ "$plan" == shared ]]; then
       cp -p "$sys_caddyfile" "$work/sys-saved"
       strip_sys_block "$sys_caddyfile" > "$work/sys-base" || fail "系统 Caddy 受控区块异常，请手动检查 $sys_caddyfile。"
@@ -510,36 +558,14 @@ fxgate_panel() {
   has_key() {
     [[ -f "$envfile" ]] && grep -Eq '^[[:space:]]*TWELVE_DATA_KEY=.[^[:space:]]*' "$envfile"
   }
-  read_secret() {
-    local prompt=$1 target=$2 out='' ch=''
-    if [[ ! -t 0 ]]; then
-      IFS= read -r out || [[ -n "$out" ]] || return 1
-      printf -v "$target" '%s' "$out"
-      return 0
+  saved_key_hint() {
+    local val
+    val=$(awk -F= '/^[[:space:]]*TWELVE_DATA_KEY=/{sub(/^[[:space:]]*TWELVE_DATA_KEY=/,""); print; exit}' "$envfile" 2>/dev/null) || val=''
+    if (( ${#val} > 8 )); then
+      echo "${val:0:4}...${val: -4}（共 ${#val} 个字符）"
+    else
+      echo "已保存（共 ${#val} 个字符）"
     fi
-    saved_tty=$(stty -g </dev/tty 2>/dev/null || :)
-    printf '%s' "$prompt" >/dev/tty 2>/dev/null || printf '%s' "$prompt"
-    while IFS= read -rsn1 ch; do
-      case "$ch" in
-        ''|$'\n'|$'\r') break;;
-        $'\x7f'|$'\x08')
-          if [[ -n "$out" ]]; then
-            out=${out%?}
-            printf '\b \b' >/dev/tty 2>/dev/null || printf '\b \b'
-          fi;;
-        $'\x03')
-          if [[ -n "$saved_tty" ]]; then stty "$saved_tty" </dev/tty 2>/dev/null || :; saved_tty=''; fi
-          printf '\n' >/dev/tty 2>/dev/null || printf '\n'
-          return 1;;
-        *)
-          out+="$ch"
-          printf '*' >/dev/tty 2>/dev/null || printf '*';;
-      esac
-    done
-    if [[ -n "$saved_tty" ]]; then stty "$saved_tty" </dev/tty 2>/dev/null || :; saved_tty=''; fi
-    printf '\n' >/dev/tty 2>/dev/null || printf '\n'
-    printf -v "$target" '%s' "$out"
-    return 0
   }
   configure_api() {
     local choice key='' new="$work/environment"
@@ -551,11 +577,12 @@ fxgate_panel() {
       choice=1
     else
       if has_key; then
-        echo "  当前已保存密钥。最近的采集结果请看网页底部「数据质量 → 来源状态」。"
+        echo "  当前已保存密钥：$(saved_key_hint)"
+        echo "  最近的采集结果请看网页底部「数据质量 → 来源状态」。"
       else
         echo "  尚未设置密钥。选 1 查看申请步骤。"
       fi
-      printf '\n  '; item 1 '申请或更换密钥'; printf '\n  '; item 2 '清除密钥' "$danger"
+      printf '\n  '; item 1 '填写或更换密钥'; printf '\n  '; item 2 '清除密钥' "$danger"
       printf '\n  '; item 0 '返回' "$quiet"; printf '\n\n'
       read -rp "  ${accent}选择${plain}  > " choice || return 0
     fi
@@ -563,10 +590,10 @@ fxgate_panel() {
       1)
          echo "  1. 在浏览器打开 https://twelvedata.com/register 注册，已有账号可以跳过。"
          echo "  2. 登录后打开 https://twelvedata.com/account/api-keys 复制 API Key。"
-         echo "  3. 回到这里粘贴密钥并按回车。输入时以 * 遮罩显示字符，请勿粘贴密码。"
+         echo "  3. 回到这里直接粘贴密钥并按回车（输入会明文显示，方便核对，请勿截图分享）。"
          echo "  每次检查会请求 8 个币对，按本程序估算每天最多 768 个额度。"
          while :; do
-           read_secret "API Key（回车跳过，之后可用 fx → 9 补填）> " key || return 0
+           read -rp "API Key（回车跳过，之后可用 fx → 6 补填）> " key || return 0
            [[ -n "$key" ]] || { echo "已跳过，保留现有设置。"; return 0; }
            echo "  已接收 ${#key} 个字符。"
            [[ "$key" =~ ^[a-zA-Z0-9._-]+$ ]] && break
@@ -586,7 +613,7 @@ fxgate_panel() {
     if [[ -n "$key" ]]; then
       echo "密钥已保存到 $envfile（权限 600）。下一轮采集时才会验证，最长需等约 15 分钟。"
       echo "打开网页底部「数据质量 → 来源状态」，找到 Twelve Data，查看最近成功时间。"
-      echo "如果一直失败，选 7 查看日志，检查密钥、账户额度和网络。"
+      echo "如果一直失败，选 8 查看日志，检查密钥、账户额度和网络。"
     else echo "已清除密钥。其他来源仍可使用。"; fi
     unset key
   }
@@ -630,7 +657,7 @@ fxgate_panel() {
     shift
     work=$(mktemp -d /tmp/fxgate.XXXXXXXX)
     rollback=0 keep=0 was_enabled=0 was_active=0
-    proxy_rollback=0 sys_proxy_rollback=0 proxy_running=0 sys_checkfile='' saved_tty=''
+    proxy_rollback=0 sys_proxy_rollback=0 proxy_running=0 sys_checkfile=''
     trap finish EXIT
     trap 'exit 130' INT TERM HUP
     exec 9>/run/fxgate-manager.lock
@@ -646,7 +673,7 @@ fxgate_panel() {
           api) configure_api;;
           caddy) change_caddy configure;;
           stop) systemctl stop "$service"; echo "已停止服务。";;
-          start|restart) systemctl "$cmd" "$service"; health || fail "服务没有响应，请选 7 查看日志。"
+          start|restart) systemctl "$cmd" "$service"; health || fail "服务没有响应，请选 8 查看日志。"
                          echo "服务运行正常。"; show_address;;
         esac;;
       *) fail "用法：fx [install|upgrade|start|stop|restart|status|logs|caddy|api|uninstall|purge]";;
@@ -727,7 +754,7 @@ fxgate_panel() {
         hint "域名和 API 密钥都可以稍后配置。"
       fi
       printf '\n  '; item 1 '安装并启动'
-      if (( retained )); then printf '\n  '; item 11 '清除保留的数据' "$danger"; fi
+      if (( retained )); then printf '\n  '; item 2 '清除保留的数据' "$danger"; fi
       printf '      '; item 0 '退出' "$quiet"; printf '\n'
     else
       title 汇率看板 "$before"
@@ -743,21 +770,31 @@ fxgate_panel() {
       else
         printf '  %s%s%s    %s\n' "$strong" "$status" "$plain" "$addr"
       fi
+      if [[ -z "$host" ]]; then
+        plan=$(proxy_plan)
+        case "$plan" in
+          shared) hint "HTTPS   未绑定 · 可复用系统 Caddy（选 5）";;
+          new) hint "HTTPS   未绑定 · 可自动装 Caddy（选 5）";;
+          *) hint "HTTPS   未绑定（选 5 查看说明）";;
+        esac
+      fi
+      if has_key; then hint "API     已配置 Twelve Data"
+      else hint "API     未配置（可选，选 6）"; fi
       echo
-      pair '服务' 3 '启动服务' 8 4 '停止服务'
-      pair '    ' 5 '重启服务' 8 6 '状态与地址'
+      pair '服务' 1 '启动服务' 8 2 '停止服务'
+      pair '    ' 3 '重启服务' 8 4 '状态与地址'
       echo
-      pair '维护' 2 '升级到最新版' 12 7 '查看日志'
-      pair '设置' 8 '域名与 HTTPS' 12 9 'API 密钥'
+      pair '设置' 5 '域名与 HTTPS' 12 6 'API 密钥'
+      pair '维护' 7 '升级到最新版' 12 8 '查看日志'
       echo
       divider
-      pair '卸载' 10 '保留数据' 8 11 '删除全部数据' "$danger"
+      pair '卸载' 9 '保留数据' 8 10 '删除全部数据' "$danger"
       printf '\n  '; item 0 '退出面板' "$quiet"; printf '\n'
     fi
     printf '\n'
   }
-  local opt cmd before after status retained
-  local -a commands=(exit install upgrade start stop restart status logs caddy api uninstall purge)
+  local opt cmd before after status retained rc
+  local -a commands=(exit start stop restart status caddy api upgrade logs uninstall purge)
   [[ "$(uname -s)" == Linux ]] || fail "请在 Linux VPS 上运行。"
   case "$(uname -m)" in
     x86_64|amd64) arch=amd64;;
@@ -784,17 +821,23 @@ fxgate_panel() {
     fi
     draw_panel
     read -rp "  ${accent}选择${plain}  > " opt || return 0
-    [[ "$opt" =~ ^([0-9]|10|11)$ ]] || { echo "请输入菜单中的编号。"; continue; }
+    [[ "$opt" =~ ^([0-9]|10)$ ]] || { echo "请输入菜单中的编号。"; continue; }
     [[ "$opt" != 0 ]] || return 0
-    if [[ "$status" == 未安装 && "$opt" != 1 && !( "$opt" == 11 && "$retained" == 1 ) ]]; then
-      echo "请先选 1 安装 FXGate。"
-      continue
+    if [[ "$status" == 未安装 ]]; then
+      if [[ "$opt" == 1 ]]; then cmd=install
+      elif [[ "$opt" == 2 && "$retained" == 1 ]]; then cmd=purge
+      else echo "请先选 1 安装 FXGate。"; continue; fi
+    else
+      cmd=${commands[opt]}
     fi
-    cmd=${commands[opt]}
     run_action "$cmd"
-    if (( $? != 0 )); then echo "操作未完成，请检查上方提示。"; continue; fi
-    if [[ "$cmd" == purge || "$cmd" == uninstall ]] && ! installed; then return 0; fi
-    if [[ "$cmd" == upgrade || "$cmd" == install ]] && installed; then
+    rc=$?
+    if (( rc != 0 )); then echo "操作未完成，请检查上方提示。"; fi
+    if (( rc == 0 )) && [[ "$cmd" == purge || "$cmd" == uninstall ]] && ! installed; then return 0; fi
+    if [[ -t 0 ]]; then
+      read -rp "  按回车返回菜单 … " _ || return 0
+    fi
+    if (( rc == 0 )) && [[ "$cmd" == upgrade || "$cmd" == install ]] && installed; then
       after=$(current_version)
       if [[ "$after" != "$before" && "$after" != "$VERSION" ]]; then exec bash "$ctl" menu; fi
     fi
