@@ -4,7 +4,7 @@ import {ref,provide,computed,onMounted,onBeforeUnmount,nextTick} from 'vue'
 import {ArrowRightLeft,ChevronDown,Timer,ChartNoAxesCombined,Volume2,VolumeX,SlidersHorizontal,X,Search,Check,Info,ArrowUpRight,ArrowDownRight,Plus,Minus,RefreshCw,AlertTriangle} from 'lucide-vue-next'
 import {sound,toggle,dispose,audioError,initAudio} from './mechanics'
 import D from 'decimal.js'
-import {busy,offline,due,quoteStatus,serverNow,name,full,fmt,price,series,schedule,board,days,codes,refresh,read,save,failed,provider,activeProviders,providerNames,providerTags,urls,polling,checked,timestamp,rate,type Provider} from './rates'
+import {busy,offline,due,quoteStatus,serverNow,name,full,fmt,price,series,schedule,board,days,codes,refresh,read,save,failed,provider,activeProviders,providerNames,providerTags,urls,polling,checked,timestamp,localTime,rate,type Provider} from './rates'
 import Amount from './Amount.vue'
 import Flaps from './Flaps.vue'
 import Flag from './Flag.vue'
@@ -315,7 +315,7 @@ onBeforeUnmount(()=>{clearInterval(poll);clearTimeout(noteTimer);document.remove
 <span><b>{{s.title}}</b> <em class="badge" :class="{thirdParty:s.key==='wise'||s.key==='td'}">{{s.tag}}</em> <Check v-if="s.key===provider" :size="15"/><small>{{s.desc}}</small><small v-if="s.key==='wise'||s.key==='td'" class="sourceWarn">{{t('非央行官方汇率，请以实际成交为准。')}}</small></span>
 <span>{{s.p?price(s.p.rate):'—'}}<small><template v-if="s.p"><b v-if="statusFor(s.key,s.p.date)">{{t(statusFor(s.key,s.p.date))}} · </b>{{timestamp(s.key,s.p.date,a,b)}}</template><template v-else>{{t('暂无同日汇率')}}</template></small></span>
 </button>
-<div><small>{{s.sync?t('上次成功同步')+' '+s.sync+' UTC+8':t('内置快照，等待首次同步')}}</small><a :href="urls[s.key]" target="_blank" rel="noopener">{{t('原始来源')}} ↗</a></div>
+<div><small>{{s.sync?t('上次成功同步')+' '+localTime(s.sync):t('内置快照，等待首次同步')}}</small><a :href="urls[s.key]" target="_blank" rel="noopener">{{t('原始来源')}} ↗</a></div>
 </div>
 <p class="muted">{{t('银行牌价按买卖方向折算，未计汇款费。日参考价和市场估价请分开查看。')}}</p>
 </template>

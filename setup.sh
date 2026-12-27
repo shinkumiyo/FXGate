@@ -4,7 +4,7 @@ if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 
 fxgate_panel() {
   set -uo pipefail
-  local VERSION=v0.2.7
+  local VERSION=v0.2.8
   local releases=https://github.com/shinkumiyo/FXGate/releases
   local bin=/usr/local/bin service=fxgate.service unit=/etc/systemd/system/fxgate.service
   local envfile=/etc/default/fxgate proxy=fxgate-proxy.service proxy_dir=/etc/fxgate-proxy

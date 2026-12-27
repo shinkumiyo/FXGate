@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {ref,computed,watch,onMounted,onBeforeUnmount} from 'vue'
 import {english,t} from './language'
-import {serverNow,aged,providerNames,series,board,price,busy,offline,type Provider} from './rates'
+import {serverNow,aged,providerNames,series,board,price,busy,offline,tzLabel,localEpoch,localTime,localShort,type Provider} from './rates'
 import {Download,ChevronDown} from 'lucide-vue-next'
 type Point={Rate:string,Stamp:string,End:string}
 type Source={Source:Provider,State:string,Attempts:number,Success:number,MS:number,P95:number,Last:number,LastOK:number,AsOf:string,Values:Point[]}
@@ -13,7 +13,9 @@ const current=computed(()=>log.value?.Stats[sel.value])
 const labels:Record<string,[string,string]>={
  skew:['时间不一致','Time mismatch'],ok:['成功','OK'],error:['失败','Failed'],off:['未启用','Off'],partial:['缺项','Partial'],rollback:['旧批次','Older'],pending:['等待','Waiting'],limit:['额度用尽','Quota']
 }
-function clock(n:number){return n?new Date((n+28800)*1000).toISOString().slice(5,19).replace('T',' '):'—'}
+const tzNow=computed(()=>tzLabel(new Date()))
+function clock(n:number){return localEpoch(n)}
+function clockTz(n:number){return tzLabel(n?new Date(n*1000):new Date())}
 function pct(x:number){return x.toFixed(4)+'%'}
 function level(v:number){return v>.30?'alert':v>.10?'review':v>.05?'watch':'normal'}
 function health(s:Source){return labels[s.State]?.[english.value?1:0]||s.State}
@@ -48,7 +50,7 @@ const checks=computed(()=>{
 <p v-if="error">{{lang('报告读取失败，已保留上次结果。','Unable to load. Previous results retained.')}} <button @click="read">{{lang('重试','Retry')}}</button></p>
 <template v-if="log">
 <div class="rail"><div><b>{{lang('近 7 天','Last 7 days')}}　{{log.Rounds}} / 672</b><span v-if="busy"> · {{lang('采集中','Sampling')}}</span><span v-if="offline"> · {{lang('离线','Offline')}}</span>
-<small>{{lang('最近采集','Last run')}}　{{clock(log.Last)}}　UTC+8</small></div>
+<small>{{lang('最近采集','Last run')}}　{{clock(log.Last)}}　{{clockTz(log.Last)}}</small></div>
 <a href="/api/monitor.csv" download><Download :size="14"/> CSV</a></div>
 <div class="rule"><i :style="{width:Math.min(100,log.Rounds/6.72)+'%'}"></i></div>
 <div class="pairlist"><button v-for="(d,i) in log.Stats" :key="d.Pair" :aria-pressed="sel===i" @click="sel=i">{{d.Pair}}</button></div>
@@ -58,18 +60,18 @@ const checks=computed(()=>{
 <template v-for="s in log.Sources" :key="s.Source">
 <button class="mrow" :aria-expanded="active===s.Source" @click="active=active===s.Source?undefined:s.Source">
 <span><ChevronDown :size="12"/>{{t(providerNames[s.Source])}}</span>
-<span v-if="s.State==='ok'">{{s.Values[sel]?.Rate?Number(s.Values[sel].Rate).toPrecision(6):'—'}}<small>{{s.Values[sel]?.Stamp?.slice(5,16)||'—'}}</small><small v-if="s.Source==='fed'">{{lang('历史参考','Historical')}}</small><small class="err" v-else-if="aged(s.Source,s.Values[sel]?.Stamp,now)">{{lang('较早报价','Older quote')}}</small></span>
+<span v-if="s.State==='ok'">{{s.Values[sel]?.Rate?Number(s.Values[sel].Rate).toPrecision(6):'—'}}<small>{{localShort(s.Values[sel]?.Stamp||'')}}</small><small v-if="s.Source==='fed'">{{lang('历史参考','Historical')}}</small><small class="err" v-else-if="aged(s.Source,s.Values[sel]?.Stamp,now)">{{lang('较早报价','Older quote')}}</small></span>
 <span v-else :class="{err:!['pending','off'].includes(s.State)}">{{health(s)}}</span>
 <span>{{s.Attempts?(100*s.Success/s.Attempts).toFixed(s.Success===s.Attempts?0:1)+'%':'—'}}</span>
 <span>{{s.Attempts?s.MS+' ms':'—'}}</span>
 </button>
 <div class="mdetail" v-if="active===s.Source">
 {{health(s)}} · {{s.Success}} / {{s.Attempts}} · P95 {{s.Attempts?s.P95+' ms':'—'}}<br>
-{{lang('上次成功','Last success')}}　{{clock(s.LastOK)}}　UTC+8<br>
-{{lang('最近有效报价','Last accepted')}}　{{s.Values[sel]?.Stamp||'—'}}<span v-if="s.Values[sel]?.End!==s.Values[sel]?.Stamp"> — {{s.Values[sel].End}}</span>
+{{lang('上次成功','Last success')}}　{{clock(s.LastOK)}}　{{clockTz(s.LastOK)}}<br>
+{{lang('最近有效报价','Last accepted')}}　{{localTime(s.Values[sel]?.Stamp||'')}}<span v-if="s.Values[sel]?.End!==s.Values[sel]?.Stamp"> — {{localTime(s.Values[sel].End)}}</span>
 </div>
 </template>
-<p>{{lang('点机构看详情。采集成功率按整批计算。市场估价超过 15 分钟、银行牌价超过 24 小时、日参考价超过 4 天会标为较早报价。报价下方为数据日或报价时间（UTC+8）。银行为客户卖出原币的估价。','Tap a source for details. Success counts accepted batches. Older quotes exceed 15 minutes for markets, 24 hours for banks or 4 days for daily rates. Dates reflect publication day or quote time (UTC+8). Bank prices use the customer sell direction.')}}</p>
+<p>{{lang(`点机构看详情。采集成功率按整批计算。市场估价超过 15 分钟、银行牌价超过 24 小时、日参考价超过 4 天会标为较早报价。报价下方为数据日或报价时间（按浏览器时区 ${tzNow}）。银行为客户卖出原币的估价。`,`Tap a source for details. Success counts accepted batches. Older quotes exceed 15 minutes for markets, 24 hours for banks or 4 days for daily rates. Dates reflect publication day or quote time (browser timezone ${tzNow}). Bank prices use the customer sell direction.`)}}</p>
 </template>
 <template v-else-if="tab===1">
 <h4>Wise / Twelve Data</h4>

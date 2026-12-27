@@ -205,11 +205,32 @@ export function series(a:string,b:string,key:Provider=provider.value){
  })
 }
 export function rate(a:string,b:string,key:Provider=provider.value){return series(a,b,key)[0]}
-function tzLabel(d:Date){
+export function tzLabel(d=new Date()){
  const off=-d.getTimezoneOffset()
  const sign=off>=0?'+':'-'
  const abs=Math.abs(off),h=Math.floor(abs/60),m=abs%60
  return `UTC${sign}${h}${m?':'+String(m).padStart(2,'0'):''}`
+}
+const pad2=(n:number)=>String(n).padStart(2,'0')
+export function localTime(ts:string,withTz=true){
+ if(!ts)return '—'
+ if(ts.length===10)return ts
+ const parsed=new Date(ts.replace(' ','T')+'+08:00')
+ if(Number.isNaN(parsed.getTime()))return ts
+ const base=`${parsed.getFullYear()}-${pad2(parsed.getMonth()+1)}-${pad2(parsed.getDate())} ${pad2(parsed.getHours())}:${pad2(parsed.getMinutes())}:${pad2(parsed.getSeconds())}`
+ return withTz?`${base} ${tzLabel(parsed)}`:base
+}
+export function localShort(ts:string){
+ if(!ts)return '—'
+ if(ts.length===10)return ts.slice(5)
+ const parsed=new Date(ts.replace(' ','T')+'+08:00')
+ if(Number.isNaN(parsed.getTime()))return ts.slice(5,16)
+ return `${pad2(parsed.getMonth()+1)}-${pad2(parsed.getDate())} ${pad2(parsed.getHours())}:${pad2(parsed.getMinutes())}`
+}
+export function localEpoch(sec:number){
+ if(!sec)return '—'
+ const d=new Date(sec*1000)
+ return `${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`
 }
 export function pairStamp(key:Provider,a:string,b:string){
  const m=board.value.Clocks?.[key]
@@ -234,11 +255,7 @@ export function quoteStatus(key:Provider,date:string,a:string,b:string,now:numbe
 }
 export function timestamp(key:Provider,date:string,a='',b=''){
  const ts=quoteTime(key,date,a,b)
- if(ts.length===10)return date
- const parsed=new Date(ts.replace(' ','T')+'+08:00')
- if(Number.isNaN(parsed.getTime()))return ts
- const pad=(n:number)=>String(n).padStart(2,'0')
- return `${parsed.getFullYear()}-${pad(parsed.getMonth()+1)}-${pad(parsed.getDate())} ${pad(parsed.getHours())}:${pad(parsed.getMinutes())}:${pad(parsed.getSeconds())} ${tzLabel(parsed)}`
+ return localTime(ts)
 }
 export function checked(key:Provider){
  const d=board.value
