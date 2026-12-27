@@ -9,19 +9,19 @@ mkdir -p "$root"/{run/systemd/system,etc/systemd/system,etc/caddy,tmp,assets,usr
 export ctl="$root/usr/local/bin/fxgatectl"
 # Point every mutable path at the test directory before invoking the panel.
 sed -e "s|/usr/local/bin|$root/usr/local/bin|g;s|/etc/|$root/etc/|g;s|/var/lib/|$root/var/lib/|g;s|/run/|$root/run/|g;s|/tmp/fxgate|$root/tmp/fxgate|g" \
-    -e 's/SECONDS+120/SECONDS+1/;s/has() {/has() { if [[ "$1" == caddy \&\& -e "$root\/no-caddy" ]]; then return 1; fi;/' \
+    -e 's/SECONDS+120/SECONDS+1/;s/^  other_proxy() {/  other_proxy() { [[ -f "$root\/manual" ]]; return; /' \
     -e 's/if (( EUID != 0 ));/if false;/' setup.sh > "$root/setup.sh"
 sed "s|/usr/local/bin|$root/usr/local/bin|g" deploy/fxgate.service > "$root/assets/fxgate.service"
 uname() { if [[ "$1" == -s ]]; then echo Linux; else echo x86_64; fi; }
 systemctl() {
   case "$1" in
+    clean) return 0;;
     is-active)
       case "${*: -1}" in
         caddy) [[ ! -f "$root/no-caddy" && ! -f "$root/stopped-caddy" ]];;
-        azure-manager-caddy.service) [[ -f "$root/azure" ]];;
         *) [[ -f "$root/active" ]];;
       esac;;
-    show) if [[ " $* " == *" ExecStart "* ]]; then echo "caddy run --config $root/etc/caddy/Caddyfile"; fi;;
+    show) if [[ " $* " == *" FragmentPath "* ]]; then echo "$root/etc/systemd/system/fxgate-proxy.service"; fi;;
     cat) return 1;;
     is-enabled) [[ -f "$root/enabled" ]];;
     start|restart) if [[ "$2" == caddy ]]; then rm -f "$root/stopped-caddy"; return; fi; grep -q 'broken' "$root/usr/local/bin/fxgate" && return 1; touch "$root/active";;
@@ -50,7 +50,9 @@ caddy() {
   [[ ! -e "$root/caddy-fail" ]] || return 1
   if [[ "$1" == adapt ]]; then echo '{"host":["other.example.com"]}'; fi
 }
-apt-get() { echo "$*" >> "$root/apt-calls"; if [[ " $* " == *" install "* ]]; then rm -f "$root/no-caddy"; echo 'other.example.com {}' > "$root/etc/caddy/Caddyfile"; fi; }
+apt-get() { echo "$*" >> "$root/apt-calls"; touch caddy_1.deb; }
+dpkg-deb() { mkdir -p usr/bin; printf '#!/bin/sh\nexit 0\n' > usr/bin/caddy; chmod +x usr/bin/caddy; }
+export -f dpkg-deb
 dnf() { return 1; }
 getent() { [[ "$2" != invalid.example.com ]]; }
 ss() { if [[ -f "$root/busy" ]]; then echo 'LISTEN 0 80'; fi; }
@@ -67,38 +69,56 @@ bundle() (
   tar -czf fxgate-linux-amd64.tar.gz fxgate fxgatectl fxgate.service
   { echo "# FXGate $1"; sha256sum fxgate-linux-amd64.tar.gz; } > SHA256SUMS
 )
+# First-use and narrow SSH views, including a disabled but boot-enabled proxy.
+touch "$root/manual"
+printf '0\n' | COLUMNS=38 NO_COLOR=1 bash "$root/setup.sh" > "$root/first"
+grep -q '首次安装' "$root/first"
+grep -q '手动配置反向代理' "$root/first"
+if grep -Eq '删除全部数据|重启服务|升级到最新版' "$root/first"; then exit 1; fi
+if grep -q $'\033' "$root/first"; then exit 1; fi
+rm "$root/manual"
+sed 's/\[\[ -S .*docker.sock \]\] || return 0/true/' "$root/setup.sh" > "$root/docker-panel"
+docker() { :; }
+export -f docker
+timeout() { echo "another 0.0.0.0:80->8080/tcp"; }
+export -f timeout
+printf '0\n' | bash "$root/docker-panel" > "$root/docker-log"
+grep -q '端口占用' "$root/docker-log"
+unset -f docker timeout
 bundle v0.2.1 good
 printf '1\n6\n7\n4\n3\n5\n0\n' | bash "$root/setup.sh" > "$root/log"
 [[ -f "$root/active" && -f "$root/enabled" && -x "$ctl" ]]
 grep -q 'log sample' "$root/log"
 grep -q 'v0.2.1' "$root/log"
+printf '0\n' | COLUMNS=36 bash "$ctl" > "$root/narrow"
+grep -q '状态与地址' "$root/narrow"
+grep -q '删除全部数据' "$root/narrow"
+printf '0\n' | COLUMNS=86 bash "$ctl" > "$root/wide"
+grep -q '启动服务.*停止服务' "$root/wide"
+if grep -q '启动服务.*停止服务' "$root/narrow"; then exit 1; fi
 printf '9\n1\nfake_test_value\n0\n' | bash "$ctl" > "$root/keylog"
 grep -q 'fake_test_value' "$root/etc/default/fxgate"
 ! grep -q 'fake_test_value' "$root/keylog"
-touch "$root/azure"
-printf '2\n' | bash "$ctl" caddy > "$root/azure-msg"
-grep -q 'Azure' "$root/azure-msg"
-rm "$root/azure"
-touch "$root/no-caddy" "$root/busy"
+echo 'other.example.com {}' > "$root/etc/caddy/Caddyfile"
+touch "$root/manual"
+printf '2\n' | bash "$ctl" caddy | grep '转发目标' >/dev/null
 if printf '1\nfx.example.com\n' | bash "$ctl" caddy; then exit 1; fi
-[[ ! -e "$root/apt-calls" ]]
+rm "$root/manual"
+touch "$root/busy"
+if printf '1\nfx.example.com\n' | bash "$ctl" caddy; then exit 1; fi
 rm "$root/busy"
 if printf '1\ninvalid.example.com\n' | bash "$ctl" caddy; then exit 1; fi
-[[ ! -e "$root/apt-calls" ]]
+[[ ! -f "$root/apt-calls" ]]
 printf '1\nfx.example.com\n' | bash "$ctl" caddy
-grep -q 'install caddy' "$root/apt-calls"
-if printf '1\nother.example.com\n' | bash "$ctl" caddy; then exit 1; fi
+grep -q 'download caddy' "$root/apt-calls"
 touch "$root/https-fail"
 if printf '1\nanother.example.com\n' | bash "$ctl" caddy; then exit 1; fi
 rm "$root/https-fail"
-grep -q 'fx.example.com' "$root/etc/caddy/Caddyfile"
-printf '1\nfx.example.com\n' | bash "$ctl" caddy
-[[ $(grep -c '^fx.example.com {' "$root/etc/caddy/Caddyfile") == 1 ]]
-grep -q 'fx.example.com' "$root/etc/caddy/Caddyfile"
-touch "$root/caddy-fail"
-if printf '1\nbad.example.com\n' | bash "$ctl" caddy; then exit 1; fi
-rm "$root/caddy-fail"
-grep -q 'fx.example.com' "$root/etc/caddy/Caddyfile"
+grep -q 'fx.example.com' "$root/etc/fxgate-proxy/Caddyfile"
+echo '# user' >> "$root/etc/fxgate-proxy/Caddyfile"
+if printf '1\nchanged.example.com\n' | bash "$ctl" caddy; then exit 1; fi
+grep -q '# user' "$root/etc/fxgate-proxy/Caddyfile"
+sed -i '$d' "$root/etc/fxgate-proxy/Caddyfile"
 mkdir -p "$root/var/lib/private/fxgate" "$root/var/lib/fxgate"
 echo data > "$root/var/lib/private/fxgate/record"
 bundle v0.2.2 broken

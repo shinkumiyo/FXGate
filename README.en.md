@@ -44,17 +44,11 @@ Keep that terminal open and visit [http://127.0.0.1:7816](http://127.0.0.1:7816)
 
 ### Use your own domain
 
-1. Point the DNS A record at your VPS. If you also have an AAAA record, check that it points to the same server. Allow incoming TCP on ports 80 and 443.
-2. When the installer asks how to access FXGate, choose **1**. On an existing installation, run `fx` and choose **8 → 1**. On older panels, upgrade with **2** first.
-3. Enter just the domain, such as `fx.example.com`. The panel checks DNS and conflicting sites, waits for a certificate and tests the HTTPS endpoint. Open the URL once verification succeeds.
+**Already running Nginx, Caddy or another proxy?** Choose **8 → 2** in `fx` to see the upstream, normally `http://127.0.0.1:7816`. Add the site and certificate in your existing tools, then reload it yourself. Inside a container, loopback refers to the container itself. Check that your proxy can reach the host.
 
-| Server setup | What the panel does |
-| --- | --- |
-| No Caddy, ports 80 and 443 free | Option 1 installs Caddy from the system APT or DNF repositories if the package is available |
-| Standard system Caddy | Adds a site to `/etc/caddy/Caddyfile` and reuses `caddy.service`. Choosing 1 on a stopped service starts and enables it |
-| Dedicated Azure Caddy, occupied ports or a custom proxy | Leaves the existing service alone. Choose 2 for the upstream address and use your existing proxy tools. For multiple sites on a server with a dedicated Azure instance, use a shared reverse proxy |
+**Fresh server?** Point the domain to your VPS and allow incoming TCP 80 and 443. Choose **1** at the access prompt or **8 → 1** after installation. Enter the domain, such as `fx.example.com`. When available, FXGate extracts a separate Caddy binary from the system repository, starts `fxgate-proxy.service` and verifies HTTPS.
 
-Caddy manages certificate renewal. HTTPS verification takes up to about two minutes. On failure the panel attempts to restore the previous configuration. Use **7** for FXGate logs and `sudo journalctl -u caddy -n 60 --no-pager` for Caddy logs. Choose **8 → 3** to remove only the FXGate-managed site. Uninstalling FXGate leaves the system Caddy package and other sites in place.
+Use manual setup if another proxy is detected, ports are occupied or detection is inconclusive. FXGate leaves other proxy files and services alone. Choose **8 → 3** to remove its dedicated proxy and certificates. To refresh the dedicated Caddy binary, remove and reconfigure it. View logs with `sudo journalctl -u fxgate-proxy -n 60`.
 
 > FXGate has no built-in sign-in. A public reverse proxy exposes the board, monitoring reports and CSV downloads. For private use, keep the SSH tunnel or restrict access at the proxy.
 
@@ -73,7 +67,7 @@ Linux stores the key in `/etc/default/fxgate` with mode `600`. Changing it resta
 
 ## Management menu
 
-Run `fx` or `FX`. If the shortcut is missing from your PATH, run `sudo /usr/local/bin/fxgatectl`.
+The first screen shows installation and exit. Once installed, run `fx` or `FX`. If the shortcut is missing from your PATH, run `sudo /usr/local/bin/fxgatectl`.
 
 | Number | Action | Direct command |
 | --- | --- | --- |
@@ -84,7 +78,7 @@ Run `fx` or `FX`. If the shortcut is missing from your PATH, run `sudo /usr/loca
 | 5 | Restart | `fx restart` |
 | 6 | View status and address | `fx status` |
 | 7 | Show the last 60 log entries | `fx logs` |
-| 8 | Install or reuse Caddy for HTTPS | `fx caddy` |
+| 8 | Dedicated HTTPS or manual proxy instructions | `fx caddy` |
 | 9 | Add, replace or remove an API key | `fx api` |
 | 10 | Uninstall and keep your data | `fx uninstall` |
 | 11 | Remove the application and its data | `fx purge` |
@@ -96,7 +90,7 @@ Run `fx` or `FX`. If the shortcut is missing from your PATH, run `sudo /usr/loca
 
 **Choose 10 if you plan to reinstall.** The database under `/var/lib/fxgate` and the configuration in `/etc/default/fxgate` remain in place. Run the installation command again when you are ready.
 
-**Choose 11 for full removal.** Type `DELETE` to remove the service, binaries, shortcuts, keys and local data, including systemd's private state directory. Both options remove the FXGate-managed Caddy block. Other sites, Caddy itself, system logs and files you exported are left alone.
+**Choose 11 for full removal.** Type `DELETE` to remove the service, binaries, shortcuts, keys and local data, including systemd's private state directory. Only an unchanged, verified FXGate proxy is removed. Clean up manual sites and older system Caddy entries yourself.
 
 ## Understanding rates
 

@@ -35,7 +35,7 @@ jobs:
           fx start
           fx restart
           fx status
-      - name: Install system Caddy, verify local TLS, change domains and detach
+      - name: Test manual fallback, dedicated Caddy, local TLS and cleanup
         run: bash deploy/tests/caddy-ubuntu.sh
       - name: Uninstall FXGate
         run: |
