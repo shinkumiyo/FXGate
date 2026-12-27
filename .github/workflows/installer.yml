@@ -24,13 +24,13 @@ jobs:
           test ! -e /var/lib/fxgate
           curl -fsSL --retry 3 https://raw.githubusercontent.com/shinkumiyo/FXGate/main/setup.sh -o "$RUNNER_TEMP/fx-online"
           cmp setup.sh "$RUNNER_TEMP/fx-online"
-          printf '1\n6\n0\n' | bash <(cat "$RUNNER_TEMP/fx-online")
+          printf '1\n4\n0\n' | bash <(cat "$RUNNER_TEMP/fx-online")
           systemctl is-active --quiet fxgate
           systemctl is-enabled --quiet fxgate
           curl -fsS http://127.0.0.1:7816/health | grep -F 'FXGate OK'
           wget -qO "$RUNNER_TEMP/fx-wget" https://raw.githubusercontent.com/shinkumiyo/FXGate/main/setup.sh
           cmp setup.sh "$RUNNER_TEMP/fx-wget"
-          printf '2\n0\n' | bash <(cat "$RUNNER_TEMP/fx-wget")
+          printf '7\n0\n' | bash <(cat "$RUNNER_TEMP/fx-wget")
           fx stop
           fx start
           fx restart
@@ -40,7 +40,7 @@ jobs:
       - name: Uninstall FXGate
         run: |
           set -euo pipefail
-          printf '11\nDELETE\n' | fx
+          printf '10\nDELETE\n' | fx
           test ! -e /etc/systemd/system/fxgate.service
           test ! -e /usr/local/bin/fxgate
           test ! -L /usr/local/bin/fx
