@@ -21,7 +21,11 @@ systemctl() {
         caddy) [[ ! -f "$root/no-caddy" && ! -f "$root/stopped-caddy" ]];;
         *) [[ -f "$root/active" ]];;
       esac;;
-    show) if [[ " $* " == *" FragmentPath "* ]]; then echo "$root/etc/systemd/system/fxgate-proxy.service"; fi;;
+    show)
+      if [[ " $* " == *" FragmentPath "* ]]; then echo "$root/etc/systemd/system/fxgate-proxy.service"
+      elif [[ " $* " == *" ExecStart "* && -f "$root/sys-caddy" ]]; then echo "/usr/bin/caddy run --environ --config $root/etc/caddy/Caddyfile"
+      elif [[ " $* " == *" User "* && -f "$root/sys-caddy" ]]; then echo "caddy"
+      fi;;
     cat) return 1;;
     is-enabled) [[ -f "$root/enabled" ]];;
     start|restart) if [[ "$2" == caddy ]]; then rm -f "$root/stopped-caddy"; return; fi; grep -q 'broken' "$root/usr/local/bin/fxgate" && return 1; touch "$root/active";;
@@ -46,6 +50,13 @@ wget() {
   cp "$root/assets/${url##*/}" "${*: -2:1}"
 }
 flock() { :; }
+runuser() {
+  # Verify validation file is outside the 0700 work directory before invoking caddy.
+  shift 3
+  local cfg="${*: -1}"
+  [[ "$cfg" == "$root/etc/caddy/.fxgate-check."* && -f "$cfg" ]] || return 1
+  "$@"
+}
 caddy() {
   [[ ! -e "$root/caddy-fail" ]] || return 1
   if [[ "$1" == adapt ]]; then echo '{"host":["other.example.com"]}'; fi
@@ -61,7 +72,7 @@ journalctl() { echo 'log sample'; }
 # MSYS cannot create Linux symlinks without host permissions.
 ln() { printf '%s\n' "$2" > "$3"; }
 readlink() { cat "$1"; }
-export -f uname systemctl curl wget flock caddy journalctl ln readlink
+export -f uname systemctl curl wget flock runuser caddy journalctl ln readlink
 bundle() (
   cd "$root/assets"
   sed "s/^  local VERSION=.*/  local VERSION=$1/" "$root/setup.sh" > fxgatectl
@@ -98,12 +109,42 @@ grep -q '启动服务.*停止服务' "$root/wide"
 if grep -q '启动服务.*停止服务' "$root/narrow"; then exit 1; fi
 printf '9\n1\nfake_test_value\n0\n' | bash "$ctl" > "$root/keylog"
 grep -q 'fake_test_value' "$root/etc/default/fxgate"
+grep -q '已接收 15 个字符' "$root/keylog"
 ! grep -q 'fake_test_value' "$root/keylog"
 echo 'other.example.com {}' > "$root/etc/caddy/Caddyfile"
 touch "$root/manual"
 printf '2\n' | bash "$ctl" caddy | grep '转发目标' >/dev/null
 if printf '1\nfx.example.com\n' | bash "$ctl" caddy; then exit 1; fi
 rm "$root/manual"
+# Active standard system Caddy should be reused safely with rollback and clean removal.
+cat > "$root/etc/caddy/Caddyfile" <<'EOF'
+# fx.example.com
+other.example.com {}
+EOF
+touch "$root/sys-caddy"
+printf '0\n' | bash "$ctl" caddy > "$root/shared-menu"
+grep -q '复用正在运行的系统 Caddy' "$root/shared-menu"
+if printf '1\nother.example.com\n' | bash "$ctl" caddy; then exit 1; fi
+touch "$root/https-fail"
+if printf '1\nbroken.example.com\n' | bash "$ctl" caddy; then exit 1; fi
+rm "$root/https-fail"
+if grep -q 'broken.example.com' "$root/etc/caddy/Caddyfile"; then exit 1; fi
+grep -q 'other.example.com' "$root/etc/caddy/Caddyfile"
+printf '1\nfx.example.com\n' | bash "$ctl" caddy
+grep -q 'other.example.com' "$root/etc/caddy/Caddyfile"
+grep -q 'fx.example.com' "$root/etc/caddy/Caddyfile"
+! compgen -G "$root/etc/caddy/.fxgate-check.*" >/dev/null
+printf '3\ny\n' | bash "$ctl" caddy
+grep -q 'other.example.com' "$root/etc/caddy/Caddyfile"
+grep -q '# fx.example.com' "$root/etc/caddy/Caddyfile"
+if grep -q 'fx.example.com {' "$root/etc/caddy/Caddyfile"; then exit 1; fi
+printf '1\nfx.example.com\n' | bash "$ctl" caddy
+bash "$ctl" uninstall <<< $'y\n'
+grep -q 'other.example.com' "$root/etc/caddy/Caddyfile"
+grep -q '# fx.example.com' "$root/etc/caddy/Caddyfile"
+if grep -q 'fx.example.com {' "$root/etc/caddy/Caddyfile"; then exit 1; fi
+rm "$root/sys-caddy"
+bash "$root/setup.sh" install
 touch "$root/busy"
 if printf '1\nfx.example.com\n' | bash "$ctl" caddy; then exit 1; fi
 rm "$root/busy"
@@ -140,7 +181,8 @@ printf '11\nno\n0\n' | bash "$ctl" > "$root/keep"
 printf '10\ny\n' | bash "$ctl" > "$root/uninstall"
 [[ ! -f "$ctl" && -f "$root/var/lib/private/fxgate/record" && -f "$root/etc/default/fxgate" ]]
 grep -q 'other.example.com' "$root/etc/caddy/Caddyfile"
-if grep -q 'fx.example.com' "$root/etc/caddy/Caddyfile"; then exit 1; fi
+grep -q '# fx.example.com' "$root/etc/caddy/Caddyfile"
+if grep -q 'fx.example.com {' "$root/etc/caddy/Caddyfile"; then exit 1; fi
 bash "$root/setup.sh" install
 printf '11\nDELETE\n' | bash "$ctl" > "$root/purge"
 [[ ! -f "$ctl" && ! -d "$root/var/lib/private/fxgate" && ! -f "$root/etc/default/fxgate" && ! -d "$root/var/lib/fxgate" ]]

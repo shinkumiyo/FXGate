@@ -44,11 +44,13 @@ Keep that terminal open and visit [http://127.0.0.1:7816](http://127.0.0.1:7816)
 
 ### Use your own domain
 
-**Already running Nginx, Caddy or another proxy?** Choose **8 → 2** in `fx` to see the upstream, normally `http://127.0.0.1:7816`. Add the site and certificate in your existing tools, then reload it yourself. Inside a container, loopback refers to the container itself. Check that your proxy can reach the host.
+**Already running standard system Caddy?** If `caddy.service` is active with `/etc/caddy/Caddyfile`, choose **8 → 1** in `fx` to add an isolated managed block with backup, validation and rollback on failure. Uninstalling removes only FXGate's block and leaves other sites intact.
+
+**Already running Nginx, a custom Caddy or another proxy?** Choose **8 → 2** in `fx` to see the upstream, normally `http://127.0.0.1:7816`. Add the site and certificate in your existing tools, then reload it yourself. Inside a container, loopback refers to the container itself. Check that your proxy can reach the host.
 
 **Fresh server?** Point the domain to your VPS and allow incoming TCP 80 and 443. Choose **1** at the access prompt or **8 → 1** after installation. Enter the domain, such as `fx.example.com`. When available, FXGate extracts a separate Caddy binary from the system repository, starts `fxgate-proxy.service` and verifies HTTPS.
 
-Use manual setup if another proxy is detected, ports are occupied or detection is inconclusive. FXGate leaves other proxy files and services alone. Choose **8 → 3** to remove its dedicated proxy and certificates. To refresh the dedicated Caddy binary, remove and reconfigure it. View logs with `sudo journalctl -u fxgate-proxy -n 60`.
+Use manual setup if a non-standard proxy is detected, ports are occupied or detection is inconclusive. FXGate leaves Nginx, custom Caddy and container proxy configs alone. Choose **8 → 3** to remove FXGate's own domain config. To refresh the dedicated Caddy binary, remove and reconfigure it. View logs with `sudo journalctl -u fxgate-proxy -n 60`.
 
 > FXGate has no built-in sign-in. A public reverse proxy exposes the board, monitoring reports and CSV downloads. For private use, keep the SSH tunnel or restrict access at the proxy.
 
@@ -58,7 +60,7 @@ Skip this if you only need conversions. To compare Wise with a second market est
 
 1. [Create a Twelve Data account](https://twelvedata.com/register) or sign in.
 2. Open [API Keys](https://twelvedata.com/account/api-keys) and copy your key. Keep it out of chats, screenshots and GitHub.
-3. Paste it at the first installation prompt. If already installed, type `fx` and choose **9 → 1**. Press Enter after pasting. The terminal hides the key as you type.
+3. Paste it at the first installation prompt. If already installed, type `fx` and choose **9 → 1**. The terminal masks input with `*` and shows the character count without echoing the key.
 4. Wait for the next collection cycle, up to about 15 minutes. In **Data quality → Sources**, expand **Twelve Data**. Check that the last successful request was after you saved the key. Open **Market** to see matched observations.
 
 Saving a key does not validate it. If collection fails, choose **7** to check the logs, then check your key, quota and connectivity. If both sources succeed but no comparison appears, their timestamps may be too far apart. FXGate requests eight pairs per cycle and budgets up to 768 credits per day. Other applications using the same key consume additional credits.
@@ -78,7 +80,7 @@ The first screen shows installation and exit. Once installed, run `fx` or `FX`. 
 | 5 | Restart | `fx restart` |
 | 6 | View status and address | `fx status` |
 | 7 | Show the last 60 log entries | `fx logs` |
-| 8 | Dedicated HTTPS or manual proxy instructions | `fx caddy` |
+| 8 | Auto HTTPS (dedicated or standard system Caddy) or manual guide | `fx caddy` |
 | 9 | Add, replace or remove an API key | `fx api` |
 | 10 | Uninstall and keep your data | `fx uninstall` |
 | 11 | Remove the application and its data | `fx purge` |
