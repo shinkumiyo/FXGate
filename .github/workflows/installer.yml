@@ -35,6 +35,11 @@ jobs:
           fx start
           fx restart
           fx status
+      - name: Install system Caddy, verify local TLS, change domains and detach
+        run: bash deploy/tests/caddy-ubuntu.sh
+      - name: Uninstall FXGate
+        run: |
+          set -euo pipefail
           printf '11\nDELETE\n' | fx
           test ! -e /etc/systemd/system/fxgate.service
           test ! -e /usr/local/bin/fxgate

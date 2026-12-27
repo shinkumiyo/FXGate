@@ -4,7 +4,7 @@ if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 
 fxgate_panel() {
   set -uo pipefail
-  local VERSION=v0.2.1
+  local VERSION=v0.2.2
   local releases=https://github.com/shinkumiyo/FXGate/releases
   local bin=/usr/local/bin service=fxgate.service unit=/etc/systemd/system/fxgate.service
   local envfile=/etc/default/fxgate caddyfile=/etc/caddy/Caddyfile
@@ -104,6 +104,8 @@ fxgate_panel() {
     local rc=$?
     trap - EXIT INT TERM HUP
     set +e
+    if (( proxy_rollback )); then restore_caddy; fi
+    if [[ -n "$proxy_tmp" ]]; then rm -f -- "$proxy_tmp"; fi
     if (( rollback )); then restore; fi
     if (( !keep )); then rm -rf -- "$work"; fi
     exit "$rc"
@@ -177,8 +179,7 @@ fxgate_panel() {
       echo "FXGate $ver 已启动。"
       show_address
       echo "以后输入 fx 回到面板。配置域名选 8，API 密钥选 9。"
-      if [[ -z "$old" && -t 0 ]] && has caddy; then
-        echo "要通过域名访问吗？没有域名或已经配置反向代理，直接回车跳过。"
+      if [[ -z "$old" && -t 0 ]]; then
         change_caddy configure
       fi
     else
@@ -187,25 +188,162 @@ fxgate_panel() {
     fi
   }
 
+  ports_free() {
+    local busy
+    if has ss; then
+      busy=$(ss -H -ltn 'sport = :80 or sport = :443') || return 1
+      [[ -z "$busy" ]]
+    else
+      local -a net=(/proc/net/tcp)
+      if [[ -r /proc/net/tcp6 ]]; then net+=(/proc/net/tcp6); fi
+      awk '$4=="0A" && $2 ~ /:(0050|01BB)$/ {exit 1}' "${net[@]}"
+    fi
+  }
+  caddy_standard() {
+    local start
+    start=$(systemctl show caddy -p ExecStart --value 2>/dev/null) || return 1
+    [[ "$start" =~ --config(=|[[:space:]])/etc/caddy/Caddyfile([[:space:]]|;|$) && "$start" != *--resume* ]]
+  }
+  proxy_plan() {
+    if systemctl is-active --quiet azure-manager-caddy.service 2>/dev/null; then
+      echo azure
+    elif systemctl is-active --quiet caddy 2>/dev/null; then
+      if has caddy && caddy_standard && [[ -f "$caddyfile" ]]; then echo shared; else echo manual; fi
+    elif ! ports_free; then
+      echo busy
+    elif has caddy || [[ -e "$caddyfile" ]] || systemctl cat caddy.service >/dev/null 2>&1; then
+      if has caddy && caddy_standard && [[ -f "$caddyfile" ]]; then echo stopped; else echo manual; fi
+    elif has apt-get || has dnf; then
+      echo new
+    else
+      echo manual
+    fi
+  }
+  install_caddy() {
+    echo "正在从系统软件源安装 Caddy。不会添加第三方软件源。"
+    ports_free || fail "80 或 443 已被占用，未安装 Caddy。"
+    if has apt-get; then
+      DEBIAN_FRONTEND=noninteractive apt-get -q update
+      DEBIAN_FRONTEND=noninteractive apt-get -y --no-remove --no-install-recommends install caddy
+    elif has dnf; then
+      dnf -y install caddy
+    else
+      fail "请使用现有反代，或先通过系统软件源安装 Caddy。"
+    fi
+    hash -r
+    systemctl daemon-reload
+    has caddy && caddy_standard || fail "未找到使用标准 Caddyfile 的系统服务。请检查软件源或选 2 手动接入。"
+  }
+  web_ready() {
+    local host=$1 reply='' until_time=$((SECONDS+120))
+    while (( SECONDS < until_time )); do
+      if has curl; then
+        reply=$(curl -q --noproxy '*' -fsS --max-time 4 --resolve "$host:443:127.0.0.1" "https://$host/health" 2>/dev/null) || reply=''
+      elif has wget; then
+        reply=$(wget -Y off --max-redirect=0 -q -T 4 -t 1 -O - "https://$host/health" 2>/dev/null) || reply=''
+      fi
+      [[ "$reply" == 'FXGate OK' ]] && return 0
+      sleep 2
+    done
+    return 1
+  }
+  restore_caddy() {
+    local bak="$work/caddy.saved" failed=0
+    if ! cmp -s "$caddyfile" "$work/Caddyfile"; then
+      echo "配置已被其他程序改动，未覆盖。请核对 $work。" >&2
+      keep=1
+      return 0
+    fi
+    if [[ -f "$bak" ]]; then
+      cp -p "$bak" "$caddyfile" || failed=1
+    else
+      rm -f -- "$caddyfile" || failed=1
+    fi
+    if (( proxy_running )); then
+      systemctl reload caddy || failed=1
+    else
+      systemctl stop caddy || failed=1
+    fi
+    if (( proxy_enabled_here )); then systemctl disable caddy || failed=1; fi
+    if (( failed )); then
+      keep=1
+      echo "无法完全恢复 Caddy，请核对 $work。" >&2
+    else
+      echo "已恢复原有反代配置。FXGate 仍可通过本机地址访问。" >&2
+    fi
+  }
+  # Run validation with the account used by the systemd service.
+  caddy_check() {
+    local user
+    user=$(systemctl show caddy -p User --value) || return 1
+    if [[ -n "$user" && "$user" != root ]]; then
+      runuser -u "$user" -- caddy "$@"
+    else
+      caddy "$@"
+    fi
+  }
   change_caddy() {
     local mode=$1 domain='' upstream bak="$work/caddy.saved" new="$work/Caddyfile"
+    local plan='' choice='' dir
+    dir=$(dirname "$caddyfile")
+    upstream=$(address)
+    [[ "$upstream" =~ ^([a-zA-Z0-9.-]+|\[[a-fA-F0-9:]+\]):[0-9]+$ ]] || fail "请检查 FX_LISTEN。"
     if [[ "$mode" == remove ]]; then
       [[ -f "$caddyfile" ]] && grep -Fxq "$begin" "$caddyfile" || return 0
     else
-      has caddy || fail "请先安装 Caddy，已有其他反向代理可以跳过此项。"
-      echo "请先把域名解析到这台服务器。启用后，知道网址的人都能访问看板和 CSV。"
-      read -rp "输入域名（如 fx.example.com，回车取消）> " domain || return 0
+      plan=$(proxy_plan)
+      echo
+      echo "  如何访问 FXGate？"
+      case "$plan" in
+        new) echo "  1  自动安装 Caddy，配置域名和 HTTPS（80、443 空闲）";;
+        shared) echo "  1  复用正在运行的系统 Caddy，添加一个站点";;
+        stopped) echo "  1  启动已有系统 Caddy 并添加站点（将加载现有配置）";;
+        azure) echo "  检测到 Azure 专用 Caddy。请使用共享反代，不会修改 Azure 的专用配置。";;
+        busy) echo "  80 或 443 正被占用，或无法确认端口状态。保留现有服务。";;
+        manual) echo "  未识别到可安全接入的系统 Caddy 或可用的软件源。";;
+      esac
+      echo "  2  我已有反向代理，查看转发目标"
+      if [[ -f "$caddyfile" ]] && grep -Fxq "$begin" "$caddyfile"; then
+        echo "  3  移除 FXGate 域名，保留本机服务"
+      fi
+      echo "  0  暂不更改，返回面板"
+      read -rp "请选择（回车跳过）> " choice || return 0
+      case "$choice" in
+        0|'') return 0;;
+        2) echo "请在现有代理中把域名转发到 http://$upstream，证书由该代理管理。"
+           echo "容器内的 127.0.0.1 指向容器自身，请确保代理能访问宿主机。"
+           return 0;;
+        3) read -rp "移除 FXGate 管理的域名配置？[y/N] " choice || return 0
+           [[ "$choice" == [yY] ]] || return 0
+           change_caddy remove
+           return 0;;
+        1) [[ "$plan" =~ ^(new|shared|stopped)$ ]] || fail "请用选项 2 查看已有代理的接入方式。";;
+        *) fail "请按提示选择访问方式。";;
+      esac
+      active && health || fail "请先选 3 启动 FXGate，确认服务正常后再配置域名。"
+      echo "  请先把域名解析到本机，确认防火墙和安全组允许 TCP 80、443。"
+      echo "  FXGate 没有登录页，配置后看板和 CSV 会公开。仅供自己使用可直接回车跳过。"
+      read -rp "输入域名（如 fx.example.com，不带 https://）> " domain || return 0
       [[ -n "$domain" ]] || return 0
-      [[ "$domain" =~ ^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$ ]] || fail "只需输入域名，不要带 https:// 或路径。"
-      upstream=$(address)
-      [[ "$upstream" =~ ^([a-zA-Z0-9.-]+|\[[a-fA-F0-9:]+\]):[0-9]+$ ]] || fail "请检查 FX_LISTEN。"
+      domain=${domain,,}
+      [[ ${#domain} -le 253 && "$domain" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]] || fail "域名格式不正确，请去掉协议、端口和路径。"
+      getent ahosts "$domain" >/dev/null || fail "服务器还不能解析该域名，请检查 DNS 后通过 fx → 8 重试。"
+      [[ "$(proxy_plan)" == "$plan" ]] || fail "服务状态已改变，请重新进入选项 8。"
+      if [[ "$plan" == new ]]; then
+        install_caddy
+        if systemctl is-enabled --quiet caddy; then proxy_enabled_here=1; fi
+      fi
     fi
-    [[ ! -L "$caddyfile" ]] || fail "Caddyfile 为符号链接，请手动管理 FXGate 区块。"
-    mkdir -p "$(dirname "$caddyfile")"
+    [[ ! -L "$caddyfile" && ! -L "$dir" ]] || fail "Caddy 配置使用了符号链接，请手动管理。"
+    if systemctl is-active --quiet caddy; then
+      caddy_standard || fail "运行中的 Caddy 没有使用标准配置，未改动。"
+      if [[ "$plan" != new ]]; then proxy_running=1; fi
+    fi
+    mkdir -p "$dir"
     if [[ -f "$caddyfile" ]]; then
       cp -p "$caddyfile" "$bak"
       awk -v b="$begin" -v e="$end" '
-        $0==b {if(skip)exit 1;skip=1;next}
+        $0==b {if(skip || seen++)exit 1;skip=1;next}
         $0==e {if(!skip)exit 1;skip=0;next}
         !skip {print}
         END {if(skip)exit 1}
@@ -213,19 +351,45 @@ fxgate_panel() {
     else
       : > "$new"
     fi
+    # A file in the same directory keeps relative Caddy imports working.
+    proxy_tmp=$(mktemp "$dir/.fxgate-XXXXXXXX")
+    if [[ -f "$bak" ]]; then cp -p "$bak" "$proxy_tmp"; else chmod 644 "$proxy_tmp"; fi
     if [[ -n "$domain" ]]; then
+      cat "$new" > "$proxy_tmp"
+      if [[ -s "$new" ]]; then
+        caddy_check adapt --adapter caddyfile --config "$proxy_tmp" > "$work/routes.json" || fail "无法读取原站点，未改动。"
+        if grep -Fiq -e "\"$domain\"" -e "\"*.${domain#*.}\"" "$work/routes.json"; then
+          fail "域名已被其他站点或通配符配置使用。请选择其他域名。"
+        fi
+      fi
       printf '\n%s\n%s {\n    encode zstd gzip\n    reverse_proxy %s\n}\n%s\n' "$begin" "$domain" "$upstream" "$end" >> "$new"
     fi
-    if [[ -e "$bak" ]]; then cat "$new" > "$caddyfile"; else install -m 644 "$new" "$caddyfile"; fi
-    if { has caddy && ! caddy validate --config "$caddyfile" >/dev/null; } ||
-       { systemctl is-active --quiet caddy && ! systemctl reload caddy; }; then
-      if [[ -f "$bak" ]]; then cat "$bak" > "$caddyfile"; else rm -f -- "$caddyfile"; fi
-      fail "Caddy 校验或重载失败，已还原原配置。"
+    cat "$new" > "$proxy_tmp"
+    if has caddy; then
+      caddy_check validate --adapter caddyfile --config "$proxy_tmp" >/dev/null || fail "配置校验失败，原文件未改动。"
+    fi
+    if [[ -f "$bak" ]]; then cmp -s "$bak" "$caddyfile" || fail "Caddyfile 已被修改，请重试。"
+    elif [[ -e "$caddyfile" ]]; then fail "出现新的 Caddyfile，请重试。"; fi
+    mv -fT "$proxy_tmp" "$caddyfile"
+    proxy_rollback=1
+    if systemctl is-active --quiet caddy; then
+      systemctl reload caddy || fail "Caddy 重载失败。"
+    elif [[ -n "$domain" ]]; then
+      systemctl start caddy || fail "Caddy 启动失败。"
     fi
     if [[ -n "$domain" ]]; then
-      echo "已写入 https://$domain/"
-      systemctl is-active --quiet caddy || echo "Caddy 尚未运行，请启动 Caddy 后访问。"
-    else echo "已移除 FXGate 的 Caddy 配置。"; fi
+      if [[ "$plan" != shared ]] && ! systemctl is-enabled --quiet caddy; then
+        proxy_enabled_here=1
+        systemctl enable caddy
+      fi
+      echo "正在等待证书并验证 HTTPS 入口，最长约 2 分钟 …"
+      web_ready "$domain" || fail "HTTPS 验证未通过。请检查 A/AAAA 记录、80/443 端口和 journalctl -u caddy。"
+      proxy_rollback=0
+      echo "已验证 https://$domain/ ，证书由 Caddy 管理。"
+    else
+      proxy_rollback=0
+      echo "已移除 FXGate 的 Caddy 配置。"
+    fi
   }
   has_key() {
     [[ -f "$envfile" ]] && grep -Eq '^[[:space:]]*TWELVE_DATA_KEY=.[^[:space:]]*' "$envfile"
@@ -317,6 +481,7 @@ fxgate_panel() {
     shift
     work=$(mktemp -d /tmp/fxgate.XXXXXXXX)
     rollback=0 keep=0 was_enabled=0 was_active=0
+    proxy_rollback=0 proxy_running=0 proxy_enabled_here=0 proxy_tmp=
     trap finish EXIT
     trap 'exit 130' INT TERM HUP
     exec 9>/run/fxgate-manager.lock
@@ -366,7 +531,7 @@ fxgate_panel() {
     echo "   1  安装并启动       2  升级到最新版"
     echo "   3  启动服务         4  停止服务"
     echo "   5  重启服务         6  状态与访问地址"
-    echo "   7  最近日志         8  配置 HTTPS 域名"
+    echo "   7  最近日志         8  自动配置 HTTPS"
     echo "   9  API 密钥        10  卸载并保留数据"
     echo "  11  彻底卸载         0  退出"
     echo

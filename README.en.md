@@ -25,7 +25,7 @@ bash <(wget -qO- https://raw.githubusercontent.com/shinkumiyo/FXGate/main/setup.
 FXGate runs on x86_64 and ARM64 Linux with systemd. You need root or sudo, Bash, tar, gzip, sha256sum and flock. The installer detects your architecture, downloads the matching [stable release](https://github.com/shinkumiyo/FXGate/releases/latest), checks its SHA-256 digest, starts the service and enables it at boot.
 
 - **No API key?** Press Enter. The 11 default sources work without registration.
-- **No domain?** Press Enter. The domain prompt appears only if Caddy is installed. You can also skip it if another proxy handles HTTPS.
+- **No domain?** Press Enter. You can set up a domain later with `fx` and option **8**.
 - **Still seeing the old menu?** Run either installation command above and choose **2**. Next time, `fx` will open the new menu.
 
 ### Windows
@@ -42,7 +42,19 @@ ssh -N -L 7816:127.0.0.1:7816 user@your-server
 
 Keep that terminal open and visit [http://127.0.0.1:7816](http://127.0.0.1:7816). A quiet terminal is normal. Closing it ends the tunnel while the server continues collecting rates.
 
-To use a domain, point it at your VPS, install Caddy and make sure ports 80 and 443 are accessible. Type `fx`, choose **8** and enter just the domain, such as `fx.example.com`.
+### Use your own domain
+
+1. Point the DNS A record at your VPS. If you also have an AAAA record, check that it points to the same server. Allow incoming TCP on ports 80 and 443.
+2. When the installer asks how to access FXGate, choose **1**. On an existing installation, run `fx` and choose **8 → 1**. On older panels, upgrade with **2** first.
+3. Enter just the domain, such as `fx.example.com`. The panel checks DNS and conflicting sites, waits for a certificate and tests the HTTPS endpoint. Open the URL once verification succeeds.
+
+| Server setup | What the panel does |
+| --- | --- |
+| No Caddy, ports 80 and 443 free | Option 1 installs Caddy from the system APT or DNF repositories if the package is available |
+| Standard system Caddy | Adds a site to `/etc/caddy/Caddyfile` and reuses `caddy.service`. Choosing 1 on a stopped service starts and enables it |
+| Dedicated Azure Caddy, occupied ports or a custom proxy | Leaves the existing service alone. Choose 2 for the upstream address and use your existing proxy tools. For multiple sites on a server with a dedicated Azure instance, use a shared reverse proxy |
+
+Caddy manages certificate renewal. HTTPS verification takes up to about two minutes. On failure the panel attempts to restore the previous configuration. Use **7** for FXGate logs and `sudo journalctl -u caddy -n 60 --no-pager` for Caddy logs. Choose **8 → 3** to remove only the FXGate-managed site. Uninstalling FXGate leaves the system Caddy package and other sites in place.
 
 > FXGate has no built-in sign-in. A public reverse proxy exposes the board, monitoring reports and CSV downloads. For private use, keep the SSH tunnel or restrict access at the proxy.
 
@@ -72,7 +84,7 @@ Run `fx` or `FX`. If the shortcut is missing from your PATH, run `sudo /usr/loca
 | 5 | Restart | `fx restart` |
 | 6 | View status and address | `fx status` |
 | 7 | Show the last 60 log entries | `fx logs` |
-| 8 | Set up a domain with HTTPS | `fx caddy` |
+| 8 | Install or reuse Caddy for HTTPS | `fx caddy` |
 | 9 | Add, replace or remove an API key | `fx api` |
 | 10 | Uninstall and keep your data | `fx uninstall` |
 | 11 | Remove the application and its data | `fx purge` |

@@ -25,7 +25,7 @@ bash <(wget -qO- https://raw.githubusercontent.com/shinkumiyo/FXGate/main/setup.
 支持使用 systemd 的 x86_64 和 ARM64 Linux。需要 root 或 sudo，以及 Bash、tar、gzip、sha256sum 和 flock。脚本会识别架构、下载对应的 [正式版](https://github.com/shinkumiyo/FXGate/releases/latest)、核对 SHA-256，然后启动服务并设置开机启动。
 
 - **还没有 API Key？** 直接回车。默认 11 个来源不需要注册。
-- **还没有域名？** 直接回车。检测到 Caddy 时才会询问域名。已使用其他反向代理也可以跳过。
+- **还没有域名？** 直接回车。稍后登录服务器，输入 `fx` 选 **8**，随时可以补配。
 - **还在用旧版菜单？** 重新运行上面的命令，选 **2**。以后输入 `fx` 就是新版面板。
 
 ### Windows
@@ -42,7 +42,19 @@ ssh -N -L 7816:127.0.0.1:7816 user@your-server
 
 保持终端打开，然后访问 [http://127.0.0.1:7816](http://127.0.0.1:7816)。终端没有输出是正常的。关闭这个窗口会断开隧道，服务器仍会继续采集。
 
-想用域名访问？先把域名解析到 VPS，确保 Caddy 已安装，80 和 443 端口可用。输入 `fx`，选 **8**，只填域名，例如 `fx.example.com`。
+### 想用域名访问？
+
+1. 在 DNS 服务商处把域名指向 VPS。检查 A 记录，如果有 AAAA 记录，也要指向这台服务器。放行 TCP 80 和 443。
+2. 首次安装时，在“如何访问 FXGate”选 **1**。已装好的用户输入 `fx`，选 **8 → 1**。旧版面板先选 **2** 升级。
+3. 只输入域名，例如 `fx.example.com`。面板会检查 DNS 和站点冲突，等待证书并验证 HTTPS。看到“已验证”后，直接打开显示的网址。
+
+| 服务器现状 | 面板会怎么做 |
+| --- | --- |
+| 没装 Caddy，80 和 443 空闲 | 选 1 后从系统 APT 或 DNF 软件源安装 Caddy。软件源需提供该包 |
+| 已有标准的系统 Caddy | 复用 `caddy.service` 和 `/etc/caddy/Caddyfile`，添加独立站点。若原服务已停，选 1 将启动并启用它 |
+| Azure 专用 Caddy、其他代理占用端口，或配置路径特殊 | 不接管已有服务。选 2 查看转发目标，使用原有代理管理工具配置。Azure 专用实例不适合手动追加站点，同机多站点建议改用共享反代 |
+
+证书由 Caddy 自动管理。验证最长约两分钟。若未通过，面板会尝试恢复原配置。选 **7** 查看 FXGate 日志，Caddy 日志用 `sudo journalctl -u caddy -n 60 --no-pager`。选 **8 → 3** 只解绑由 FXGate 管理的域名。卸载保留系统 Caddy 软件包及其他站点。
 
 > FXGate 没有内置登录。公开反代后，其他人也能看到看板、监测报告和 CSV。仅供自己使用时，建议使用 SSH 隧道或在代理层限制访问。
 
@@ -72,7 +84,7 @@ Linux 的密钥保存在 `/etc/default/fxgate`，文件权限为 `600`。修改�
 | 5 | 重启 | `fx restart` |
 | 6 | 查看状态和地址 | `fx status` |
 | 7 | 查看最近 60 条日志 | `fx logs` |
-| 8 | 配置 HTTPS 域名 | `fx caddy` |
+| 8 | 自动安装或复用 Caddy、配置 HTTPS | `fx caddy` |
 | 9 | 设置、更换或清除 API 密钥 | `fx api` |
 | 10 | 卸载并保留数据 | `fx uninstall` |
 | 11 | 彻底卸载 | `fx purge` |
