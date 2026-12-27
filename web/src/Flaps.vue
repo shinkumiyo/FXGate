@@ -20,11 +20,12 @@ function separator(i:number){
 type Tile={c:string,old:string,seq:number,ms:number,lag:number}
 const still=(c:string):Tile=>({c,old:c,seq:0,ms:0,lag:0})
 const tiles=shallowRef(chars().map(still))
-let seq=0,frame=0
+let seq=0,frame=0,timer=0
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)')
 const replay=inject('roll-board',ref(0))
 function turn(initial:boolean){
  cancelAnimationFrame(frame)
+ clearTimeout(timer)
  const target=chars()
  if(reduce.matches||document.hidden||props.quiet){
   tiles.value=target.map(still)
@@ -50,6 +51,8 @@ function turn(initial:boolean){
   return {c,steps,ms,drum,dest,offset,begins:start+lead,j:0,t:still(old),settled:steps===0}
  })
  tiles.value=lanes.map(l=>l.t)
+ const firstStart=Math.min(...lanes.filter(l=>!l.settled).map(l=>l.begins))
+ if(!Number.isFinite(firstStart))return
  function advance(now:number){
   let active=false,changed=false
   for(const l of lanes){
@@ -77,12 +80,14 @@ function turn(initial:boolean){
   if(changed)tiles.value=lanes.map(l=>l.t)
   if(active)frame=requestAnimationFrame(advance)
  }
- frame=requestAnimationFrame(advance)
+ const wait=firstStart-performance.now()
+ if(wait>16)timer=window.setTimeout(()=>{frame=requestAnimationFrame(advance)},wait-8)
+ else frame=requestAnimationFrame(advance)
 }
 onMounted(()=>turn(true))
 watch(()=>[props.text,props.size],()=>turn(false))
 watch(replay,()=>turn(true),{flush:'post'})
-onBeforeUnmount(()=>cancelAnimationFrame(frame))
+onBeforeUnmount(()=>{cancelAnimationFrame(frame);clearTimeout(timer)})
 </script>
 <template>
 <span class="flaps" :aria-label="text">

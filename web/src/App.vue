@@ -14,12 +14,12 @@ const a=ref('HKD'),b=ref('CNY'),quantity=ref(new D(10000))
 const pair=computed(()=>series(a.value,b.value))
 const point=computed(()=>pair.value[0])
 const converted=computed(()=>point.value?quantity.value.times(point.value.rate):new D(0))
-// Keep saved watchlists unchanged.
-const defaults='USD,EUR,JPY,GBP,SGD,AUD,CNY,HKD,CHF,CAD,NZD,KRW,THB'.split(',')
+// Bump watchlist key so existing browsers adopt the lighter 9-currency default.
+const defaults='USD,EUR,JPY,GBP,SGD,AUD,CNY,HKD,CHF'.split(',')
 function getWatchlist(){
- const saved=read('watch-v3','-')
+ const saved=read('watch-v4','-')
  if(saved!=='-')return saved.split(',').filter(Boolean)
- save('watch-v3',defaults.join(','))
+ save('watch-v4',defaults.join(','))
  return [...defaults]
 }
 const prefs=ref(getWatchlist())
@@ -122,7 +122,7 @@ async function show(s:string){
 function choose(c:string){
  if(managing.value){
   prefs.value=prefs.value.includes(c)?prefs.value.filter(x=>x!==c):[...prefs.value,c]
-  save('watch-v3',prefs.value.join(','))
+  save('watch-v4',prefs.value.join(','))
   return
  }
  undo=undefined
