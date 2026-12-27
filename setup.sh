@@ -4,7 +4,7 @@ if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 
 fxgate_panel() {
   set -uo pipefail
-  local VERSION=v0.2.6
+  local VERSION=v0.2.7
   local releases=https://github.com/shinkumiyo/FXGate/releases
   local bin=/usr/local/bin service=fxgate.service unit=/etc/systemd/system/fxgate.service
   local envfile=/etc/default/fxgate proxy=fxgate-proxy.service proxy_dir=/etc/fxgate-proxy
@@ -36,12 +36,66 @@ fxgate_panel() {
     esac
     echo "${addr:-127.0.0.1:7816}"
   }
+  external_https_host() {
+    local port pub unit es cfg found=''
+    if [[ -f "$envfile" ]]; then
+      pub=$(awk -F= '$1=="FX_PUBLIC_URL"{sub(/^[[:space:]]*FX_PUBLIC_URL=/,""); v=$0} END{print v}' "$envfile" | tr -d "\"'[:space:]")
+      if [[ "$pub" =~ ^https://(([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63})/?$ ]]; then
+        echo "${BASH_REMATCH[1]}"
+        return 0
+      fi
+    fi
+    port=$(address)
+    port=${port##*:}
+    [[ "$port" =~ ^[0-9]+$ ]] || return 1
+    local -a configs=()
+    while IFS= read -r unit; do
+      [[ -n "$unit" && "$unit" != "$proxy" ]] || continue
+      es=$(systemctl show "$unit" -p ExecStart --value 2>/dev/null) || continue
+      cfg=$(grep -oE -- '--config[= ][^ ;]+' <<<"$es" | head -n1 | sed -E 's/^--config[= ]//')
+      [[ -n "$cfg" && -f "$cfg" ]] && configs+=("$cfg")
+    done < <(systemctl list-units --type=service --state=active --no-legend --no-pager 2>/dev/null | awk '$1 ~ /caddy.*\.service$/ {print $1}')
+    if [[ -f "$sys_caddyfile" ]]; then configs+=("$sys_caddyfile"); fi
+    for cfg in "${configs[@]}"; do
+      found=$(awk -v port="$port" '
+        function clean_host(line,    s) {
+          sub(/\{.*/, "", line)
+          gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)
+          sub(/,.*/, "", line)
+          if (line ~ /^http:\/\//) return ""
+          sub(/^https:\/\//, "", line)
+          if (line ~ /^([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/) return line
+          return ""
+        }
+        {
+          raw = $0
+          sub(/(^|[[:space:]])#.*/, "", raw)
+          tmp = raw; o = gsub(/\{/, "{", tmp)
+          tmp = raw; c = gsub(/\}/, "}", tmp)
+          if (depth == 0 && o > 0) site = clean_host(raw)
+          depth += o
+          if (depth >= 1 && site != "" && raw ~ ("reverse_proxy[[:space:]]+(http://)?(127\\.0\\.0\\.1|localhost|\\[::1\\]):" port "([[:space:];}/]|$)")) {
+            print site
+            exit
+          }
+          depth -= c
+          if (depth <= 0) { depth = 0; site = "" }
+        }
+      ' "$cfg" 2>/dev/null) || found=''
+      if [[ -n "$found" ]]; then echo "$found"; return 0; fi
+    done
+    return 1
+  }
   show_address() {
+    local ext=''
     echo "本机地址  http://$(address)/"
     if [[ -f "$caddyfile" ]]; then
       awk -v b="$begin" '$0==b && (getline)>0 {print "访问地址  https://" $1 "/";exit}' "$caddyfile"
     elif [[ -f "$sys_caddyfile" ]] && grep -Fxq "$begin" "$sys_caddyfile"; then
       awk -v b="$begin" '$0==b && (getline)>0 {print "访问地址  https://" $1 "/";exit}' "$sys_caddyfile"
+    else
+      ext=$(external_https_host) || ext=''
+      if [[ -n "$ext" ]]; then echo "访问地址  https://$ext/（外部反代，只读）"; fi
     fi
   }
   download() {
@@ -456,6 +510,11 @@ fxgate_panel() {
       manual) echo "  未确认有独立的反代环境，请手动配置。";;
     esac
     if [[ "$plan" == manual || "$plan" == busy ]]; then
+      local ext=''
+      ext=$(external_https_host) || ext=''
+      if [[ -n "$ext" ]]; then
+        echo "  当前外部  https://$ext/（只读识别，不会修改或删除）"
+      fi
       echo "  原因      $(proxy_reason)"
       echo "  转发目标  http://$upstream"
       hint "不会修改或重载已有服务。"
@@ -757,11 +816,15 @@ fxgate_panel() {
       if (( retained )); then printf '\n  '; item 2 '清除保留的数据' "$danger"; fi
       printf '      '; item 0 '退出' "$quiet"; printf '\n'
     else
+      local ext=''
       title 汇率看板 "$before"
       if [[ -f "$caddyfile" ]]; then
         host=$(awk -v b="$begin" '$0==b && (getline)>0 && $1~/^[a-zA-Z0-9.-]+$/{print $1;exit}' "$caddyfile")
       elif [[ -f "$sys_caddyfile" ]] && grep -Fxq "$begin" "$sys_caddyfile"; then
         host=$(awk -v b="$begin" '$0==b && (getline)>0 && $1~/^[a-zA-Z0-9.-]+$/{print $1;exit}' "$sys_caddyfile")
+      else
+        ext=$(external_https_host) || ext=''
+        if [[ -n "$ext" ]]; then host=$ext; fi
       fi
       if [[ -n "$host" ]]; then addr="https://$host/"
       else addr="http://$(address)/"; fi
@@ -770,7 +833,9 @@ fxgate_panel() {
       else
         printf '  %s%s%s    %s\n' "$strong" "$status" "$plain" "$addr"
       fi
-      if [[ -z "$host" ]]; then
+      if [[ -n "$ext" ]]; then
+        hint "HTTPS   外部反代（只读，未托管）"
+      elif [[ -z "$host" ]]; then
         plan=$(proxy_plan)
         case "$plan" in
           shared) hint "HTTPS   未绑定 · 可复用系统 Caddy（选 5）";;

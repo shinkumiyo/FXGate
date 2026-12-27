@@ -206,7 +206,7 @@
 .board .amount .tile .up{background:linear-gradient(#24272a,#191c20)}
 .board .amount .tile .down{background:linear-gradient(#23272b,#1d2024)}
 .board .tile:after{background:#06070973;box-shadow:none}
-.board .tile:has(.whole):after{display:none}
+.board .tile.still:after{display:none}
 .board .tile b{padding:0;text-shadow:0 1px 1px #0607088a}
 .board .ticker .tile b,.board .amount .tile b{padding-bottom:.055em}
 .board .flaps .separator b{font-size:.88em}

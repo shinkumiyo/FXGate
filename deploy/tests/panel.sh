@@ -21,8 +21,12 @@ systemctl() {
         caddy) [[ ! -f "$root/no-caddy" && ! -f "$root/stopped-caddy" ]];;
         *) [[ -f "$root/active" ]];;
       esac;;
+    list-units)
+      if [[ -f "$root/ext-caddy" ]]; then echo "custom-caddy.service loaded active running Custom Caddy"; fi;;
     show)
       if [[ " $* " == *" FragmentPath "* ]]; then echo "$root/etc/systemd/system/fxgate-proxy.service"
+      elif [[ " $* " == *" custom-caddy.service "* && " $* " == *" ExecStart "* && -f "$root/ext-caddy" ]]; then
+        echo "{ path=/usr/local/bin/caddy ; argv[]=/usr/local/bin/caddy run --config $root/etc/custom-caddy.conf ; }"
       elif [[ " $* " == *" ExecStart "* && -f "$root/sys-caddy" ]]; then echo "/usr/bin/caddy run --environ --config $root/etc/caddy/Caddyfile"
       elif [[ " $* " == *" User "* && -f "$root/sys-caddy" ]]; then echo "caddy"
       fi;;
@@ -115,6 +119,29 @@ grep -q 'fake...alue（共 15 个字符）' "$root/keyhint"
 ! grep -q 'fake_test_value' "$root/keylog"
 echo 'other.example.com {}' > "$root/etc/caddy/Caddyfile"
 touch "$root/manual"
+# Read-only detection of an external active Caddy site pointing at FXGate's port.
+cat > "$root/etc/custom-caddy.conf" <<'EOF'
+{
+    admin off
+}
+other.example.com {
+    reverse_proxy 127.0.0.1:7777
+}
+# commented.example.com { reverse_proxy 127.0.0.1:7816 }
+ext.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:7816
+}
+EOF
+touch "$root/ext-caddy"
+printf '0\n' | bash "$ctl" > "$root/ext-panel"
+grep -q 'https://ext.example.com/' "$root/ext-panel"
+grep -q '外部反代（只读，未托管）' "$root/ext-panel"
+bash "$ctl" status > "$root/ext-status"
+grep -q 'https://ext.example.com/（外部反代，只读）' "$root/ext-status"
+printf '2\n' | bash "$ctl" caddy > "$root/ext-caddy-menu"
+grep -q '当前外部  https://ext.example.com/' "$root/ext-caddy-menu"
+rm "$root/ext-caddy" "$root/etc/custom-caddy.conf"
 printf '2\n' | bash "$ctl" caddy | grep '转发目标' >/dev/null
 if printf '1\nfx.example.com\n' | bash "$ctl" caddy; then exit 1; fi
 rm "$root/manual"
